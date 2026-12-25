@@ -60,7 +60,12 @@ export async function hireAudits() {
     const holds = holdUps(copy);
     for (const name of ['start', 'practice', 'bill']) copy.answers[name] = { answer: 'not_yet', statement: `The record is not complete. ${longStatute}`.slice(0, 419), restsOn: sure, waitingOn: holds[name] };
   });
-  return { short: signed(short), typical, nurse, stress: signed(stress) };
+  // Two steps out of order, whose longer advice fills the end of page one.
+  const late = changed(nurse, copy => {
+    for (const [step, at] of [['disclosure', '2026-12-16T08:00:00-07:00'], ['authorization', '2026-12-16T09:00:00-07:00']]) copy.background[step] = { status: 'recorded', at, note: 'Recorded.' };
+    copy.answers.start.waitingOn.push('disclosure');
+  });
+  return { short: signed(short), typical, nurse, late: signed(late), stress: signed(stress) };
 }
 
 export async function briefs() {

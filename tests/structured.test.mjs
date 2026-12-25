@@ -13,9 +13,9 @@ const refuses = (document, edit, reason) => assert.throws(() => validateStructur
 const every = (document, cases) => { for (const [edit, reason] of cases) refuses(document, edit, reason); };
 const passingNpi = () => { for (let digit = 0; digit < 10; digit++) if (npiCheckDigitPasses(`199999999${digit}`)) return `199999999${digit}`; };
 
-test('the examples and the short, typical and stress records are valid and synthetic', async () => {
+test('the examples and the short, typical, late and stress records are valid and synthetic', async () => {
   const all = [...Object.values(await hireAudits()), ...Object.values(await briefs())];
-  assert.equal(all.length, 7);
+  assert.equal(all.length, 8);
   for (const document of all) { assert.equal(validateStructured(document), document); assert.equal(document.synthetic, true); }
   assert.ok((await hireAudits()).stress.facts.length >= 60); assert.ok((await briefs()).stress.enrollments.length >= 60);
 });

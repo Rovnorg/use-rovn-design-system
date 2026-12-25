@@ -81,10 +81,13 @@ test('no page ends on a heading, and a table that continues repeats its column h
   const page = await browser.newPage();
   await each(async ({ name, pages, html }) => {
     await page.setContent(html);
-    const { headings, heads } = await page.evaluate(() => { const text = node => node.textContent.replace(/\s+/g, ' ').trim(); return { headings: [...document.querySelectorAll('.part>header h2,.part h3,.about h2,.lead-panel header,.band>h2,.decision-band h2,tr.group th,caption')].map(text), heads: [...document.querySelectorAll('thead tr')].map(row => [...row.children].map(text).join(' ')) }; });
+    const { headings, heads } = await page.evaluate(() => { const text = node => node.textContent.replace(/\s+/g, ' ').trim(); return { headings: [...document.querySelectorAll('.part>header h2,.part h3,.about h2,.lead-panel header,.band>h2,.decision-band h2,tr.group th,caption')].map(text), heads: [...document.querySelectorAll('thead tr')].map(row => [...row.children].flatMap(cell => [...cell.childNodes].map(text)).join(' ')) }; });
     pages.forEach((sheet, index) => {
       const body = lines(sheet).map(line => line.text).join(' ');
-      for (const heading of [...headings, ...heads]) assert.ok(!body.endsWith(heading), `${name} page ${index + 1} ends on "${heading}"`);
+      for (const heading of headings) assert.ok(!body.endsWith(heading), `${name} page ${index + 1} ends on "${heading}"`);
+      // A head can print on two lines, so its words are compared in any order.
+      const words = value => value.split(' ').sort().join(' ');
+      for (const head of heads) assert.notEqual(words(body.split(' ').slice(-head.split(' ').length).join(' ')), words(head), `${name} page ${index + 1} ends on the column heads "${head}"`);
     });
     // A page that holds rows of the long record table also prints its heads.
     const [holdsRows, needed] = name.startsWith('audit') ? [text => /\bsyn-[0-9a-z]/.test(text), ['Source', 'Method', 'Time checked', 'Evidence', 'Receipt ID']] : [text => /\bNPI \d{10}\b/.test(text), ['Due date', 'Submission', 'Basis', 'Owner']];

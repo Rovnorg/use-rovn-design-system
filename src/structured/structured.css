@@ -110,6 +110,8 @@ table.data .status-blocked::before,table.data .status-conflict::before { margin-
    on either side of a page. */
 .whole-table { break-inside:avoid; }
 table.data tr { break-inside:avoid; }
+/* The column heads never stay behind when the first rows move to the next page. */
+table.data thead { break-after:avoid; }
 table.data tr.group,table.data thead + tbody tr.group + tr:not(:last-child),table.data thead + tbody tr:first-child:not(:last-child) { break-after:avoid; }
 table.data tbody tr:last-child { break-before:avoid; }
 /* A first or last group of one row counts as one row, so it stays with its neighbour. */
