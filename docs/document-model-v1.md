@@ -44,7 +44,7 @@ IDs, section letters and subsection numbers are generated. Keep generated IDs st
 | `lead` | `text` or `html` | Section introduction with rule, 20 px light Crimson Pro |
 | `heading` | `text`, `level` (1 = numbered subsection, 2+ = subheading) | 24 px subsection or 20 px subheading |
 | `list-item` | `text`/`html`, `marker`, `depth` | 24 px marker slot, nested indentation |
-| `callout` | `variant` 1–6, `title`, `text`/`html`, optional `icon` and `note` | All six supplied callouts |
+| `callout` | `variant` 1 to 6, `title`, `text`/`html`, optional `icon` and `note` | All six supplied callouts |
 | `cards` | `variant`, `items` (two or three objects with `title` and `text`/`html`), optional `note` | Filled/outlined or ruled blocks |
 | `table` | `headers`, `rows`, optional `variant` 1/2, `widths`, `note` | Rounded panel or ruled table; repeated header on continuation |
 | `code` | Literal `text`, optional `language` and `note` | 10 px Fragment Mono code panel |
@@ -67,7 +67,7 @@ Cards variants: `numbered`, `icons`, `ruled-numbered`, `ruled-icons`. Two or thr
 
 Table cells and headings contain inline HTML. `widths` is an array of positive relative column weights. Three-column tables default to the source template's proportions; other column counts use equal shares. Wide or semantically complex tables may need editorial restructuring into multiple tables. No data may be discarded.
 
-Image paths can be relative to the input file or begin with `assets/` for bundled images. Cover/header imagery defaults to `assets/bg1.png`–`assets/bg4.png`. Agents may also search the web for imagery matching the warm, atmospheric, botanical/natural mood. Cover and section-header images must be visually reviewed as amber; body imagery may use complementary brand tones. ToC and appendix artwork remains fixed.
+Image paths can be relative to the input file or begin with `assets/` for bundled images. Cover/header imagery defaults to `assets/bg1.png` to `assets/bg4.png`. Agents may also search the web for imagery matching the warm, atmospheric, botanical/natural mood. Cover and section-header images must be visually reviewed as amber; body imagery may use complementary brand tones. ToC and appendix artwork remains fixed.
 
 For a reviewed custom cover, section header, or image-band amber panel, use an object instead of a bundled path:
 
@@ -79,7 +79,7 @@ This object is accepted in `metadata.coverImage`, `section.headerImage`, and `bl
 
 ## Dark pages
 
-Markdown frontmatter can set `darkPages: false` or `darkPages: true`; prepared JSON uses `options.darkPages`. The default is true. `--dark-pages on` or `--dark-pages off` overrides the input, including during `--prepare`. With off, every body page uses the light template; the cover/ToC/appendix compositions stay fixed. With on, approximately 20–25% of body pages use the supplied dark variants. The choice affects color, not pagination. The QA report records `darkPagesEnabled` and `darkBodyIndices`.
+Markdown frontmatter can set `darkPages: false` or `darkPages: true`; prepared JSON uses `options.darkPages`. The default is true. `--dark-pages on` or `--dark-pages off` overrides the input, including during `--prepare`. With off, every body page uses the light template; the cover/ToC/appendix compositions stay fixed. With on, approximately 20 to 25% of body pages use the supplied dark variants. The choice affects color, not pagination. The QA report records `darkPagesEnabled` and `darkBodyIndices`.
 
 ## Pagination and errors
 

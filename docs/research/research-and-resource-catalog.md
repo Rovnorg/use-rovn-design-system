@@ -111,8 +111,8 @@ No engine is selected because it has the longest list of output extensions. The 
 
 ## Conflicts and research limitations
 
-- Current product canon includes an operational style file with older teal/Source Serif/Hanken choices. The founder explicitly selected Jerry's installed amber/Crimson Pro/Inter/Fragment Mono system for this task. Preserve that selected system for these document adapters; do not silently rewrite product canon or live surfaces to resolve the difference.
-- The fetched product revision was `1dd8ee5958f413db91bda9992fa771bd85fd41b0`; all 141 pinned files were validated after a successful fetch. The resolver was run with `--no-fetch` after that separate fetch, so its receipt labels itself offline. The fetch plus subsequent immutable validation is the evidence chain. Local `Rovn/current` had a different HEAD and was not used as current authority.
+- Type and colour for these document adapters follow [the current design direction](../design-direction.md): Crimson Pro, Allo and Fragment Mono with the values in `src/tokens.css`. That replaces the Inter-based selection recorded when this study was written. Live product surfaces have their own styles; do not rewrite them from this repository.
+- The study read product design sources at one pinned revision, after checking every pinned file. The revision is recorded in Rōvn's own files, not here.
 - Company memory had extensive existing modifications. Its charter and relevant design instruction were inspected; no company ledger or generated brain was changed. No company fact is needed in synthetic document fixtures.
 - Some resource endpoints failed or redirected. The catalog uses successfully retrieved primary alternatives. Unverified licenses remain unverified. The initial study has not benchmarked every candidate renderer or certified accessibility.
 - Public availability does not establish reuse permission for artwork, brand assets, legal text or downloaded templates. Preserve each resource's provenance and notices before bundling.

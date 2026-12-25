@@ -1,6 +1,131 @@
 # Validation record
 
-## Editorial document upgrade — 3 October 2026
+## Version 0.3.0, structured records: 25 December 2026
+
+Adds the `hire-audit` and `revalidation-brief` families, signed receipts, a QR code,
+schemas, examples and sample PDFs. See [structured records](structured-records.md).
+Same machine and versions as the entry below.
+
+### Results
+
+- `npm test` after a clean `npm ci`: 101 of 101 passed, none skipped. The suite had 46
+  tests before the structured records. The 55 new ones are in `tests/receipt.test.mjs`
+  (9), `tests/structured.test.mjs` (20), `tests/structured-print.test.mjs` (21) and
+  `tests/routes.test.mjs` (5).
+- Samples: physician audit 7 pages, nurse audit 6, executive brief 7. All 20 pages were
+  looked at in colour and three of them in grey. A test renders them again and compares
+  words, fonts, links and the pixels of every page.
+- `pdffonts` on the three samples: Allo Regular, Medium and SemiBold, Crimson Pro Regular
+  and Medium, and Fragment Mono Regular. All are embedded CID TrueType subsets with a
+  Unicode map. None is Type 3.
+- Seven records are rendered in the tests: a short, a typical and a stress record for
+  each family, and the nurse audit. The stress records hold 60 facts or 60 enrollments,
+  very long names and long statutes, and run to 43 and 44 pages. On every page no word
+  crosses a side margin, enters the header or footer, or prints over another. No page
+  ends on a heading, every continued evidence or enrollment table repeats its column
+  heads, and neither table begins or ends with one row alone on a page.
+- Computed print sizes in the same seven records: nothing below 8 pt, and running text at
+  9.5 pt or more.
+- The same seven records in HTML at 390, 768 and 1280 pixels: no sideways scroll, no
+  clipped text, and no text under 12 pixels on a phone.
+- Receipts: one bit was changed in every byte of a signed file, and a byte was removed
+  and added at every fifth position. All failed the check. So did a change to each single
+  value in the record. A file with its keys in another order passes and prints the same
+  page. OpenSSL verified both sample signatures from hashes computed separately in Python.
+- The QR code was read from the rasterized PDF page at 100, 150 and 300 dpi and matched
+  the printed address each time. No phone camera or paper print was used.
+- Tests run the render, prepare, export, gallery, sign and check scripts from the command
+  line. The gallery script built all 12 examples without a failure, and the ten narrative
+  PDFs kept the page counts they had before this version.
+- 20 faults were planted in copies of the repository, among them an amber status, a code
+  for another address, a Type 3 font, a stale sample logo, a repeated key and an old check
+  behind a yes. The first run caught 17. One fault changed no page where it was planted,
+  and was caught once it was planted in the logo file. Two were real gaps in the tests: a
+  work restriction in the health words, and control characters in an error message. Both
+  tests were extended, the error messages were hardened, and all 20 are now caught.
+- The explicit `report-v1` render of `examples/sample.md` is still byte-identical HTML.
+- `npm audit` reports 13 advisories in existing dependencies (11 high, 2 moderate). The
+  count was 13 before the three new packages. None was fixed here.
+
+### Not verified, and known limits
+
+- `verify.rovn.to` was not opened. Samples say their address holds no live record, and a
+  real audit must state what was seen of the service.
+- Legal citations were read from search index copies of official pages, not from the
+  pages. No lawyer or compliance officer reviewed the templates.
+- Three points could not be confirmed from the index copies: the day on which a stay of
+  enrollment starts, what the final rule of November 9, 2026 changes in 42 CFR 424.540,
+  and whether the CMS list now gives due dates to individual practitioners. The brief
+  prints the first two as open. It gives two practitioners an invented due date.
+- No screen reader, PDF/UA or PDF/A check was run. Files were not printed on paper.
+- The text rules read English patterns and miss other wording. These were tried and
+  passed: "Takes insulin", "Has epilepsy", "About forty rows are late", "The Rōvn team
+  looked it up", and an approver with an invented human name. A person has to read every
+  record before it is signed.
+
+## Version 0.3.0, type and colour foundation: 25 December 2026
+
+Allo replaces Inter on the professional route, colours move to `src/tokens.css`,
+status gains its own marks and colours, and amber is limited to editorial use. Run
+on Linux with Node.js 22.24.0, the pinned Playwright 1.63.0 with Chromium
+159.0.8154.112, and Poppler 24.02.0.
+
+### Results
+
+- `npm test`: 36 of 36 passed before the change, 46 of 46 after it. Ten tests are
+  new. Existing expectations changed only for the typeface, the ink, amber and rule
+  colours, and the renderer file list in the provenance hash.
+- The ten narrative fixtures and the brand specimen produced 22 PDF pages, the same
+  page count per file as before the change. All 22 pages were looked at.
+- `pdffonts` on all 11 PDFs lists only Allo, Crimson Pro and Fragment Mono. Before
+  the change, page numbers in nine of the 11 were set in Liberation Serif and inline
+  code in the technical report in DejaVu Sans Mono, because the footer face was not
+  loaded and inline code had no face assigned. Both are fixed, and each QA record now
+  lists `embeddedFonts` and warns when a system fallback was used.
+- Chromium's per-node font report confirms that `ō`, the digits, `✓`, `✕` and `○` are
+  drawn in Allo in body text, that `ō` and the digits are drawn in Crimson Pro in
+  display text and Fragment Mono in code, and that oblique and bold oblique use the
+  real oblique files. Tabular figures have equal widths in Allo tables and Crimson
+  Pro key values.
+- Text extraction found 398 of 398 checked source fields, two of them by word
+  position because Poppler joins a word that breaks at its own hyphen. No word sits
+  outside the page area. No produced page of our own copy contains an en or em dash.
+- 33 of 33 HTML width checks (11 files at 390, 768 and 1280 pixels) had no horizontal
+  page overflow.
+- The explicit `report-v1` render of `examples/sample.md` is byte-identical HTML before
+  and after the change.
+- Six deliberate faults were injected to test the new checks: an amber status token, a
+  literal colour in a template, the arrow ligature switched on, the font load removed,
+  inline code without its face, and a status without its mark. Two were missed at
+  first; the checks were corrected and all six now fail as they should.
+
+### Defects found and fixed on the way
+
+- A paragraph containing `&`, `<` or `>`, or code containing a generic such as
+  `Array<string>`, was refused as "Content changed or missing" although it rendered
+  correctly. The check now compares the characters a reader sees.
+- Word files left the line spacing rule unset, and LibreOffice clipped the lockup. The
+  rule is now written as automatic and the lockup renders whole in LibreOffice 24.2.7.2.
+- The slide footer misspelt the brand. It now reads Rōvn.
+
+### Not verified, and known limits
+
+- Microsoft Word, PowerPoint and Excel were not available. The memo, deck and workbook
+  were opened only in LibreOffice, without the brand fonts installed, so every face was
+  substituted. No claim is made about native Office typography.
+- In narrative documents Chromium embeds variable fonts, and the Allo obliques, as Type 3
+  fonts. The structured records above do not have this limit. Text is
+  selectable and outlines are vector, but a print shop's preflight may flag Type 3. No
+  file was sent to a printer or checked against PDF/X, PDF/A or PDF/UA.
+- None of the three faces covers Chinese, Japanese or Korean text, emoji or the heavy
+  check mark. Such characters fall back to a system font and are reported.
+- A clause without a title prints its number on a line of its own. That predates this
+  change and is unchanged.
+
+## Editorial document upgrade: 3 October 2026
+
+The type and colour in this entry were replaced on 25 December 2026. It is kept as
+the record of what was tested then.
 
 This revision restores the original Rōvn mark and editorial typography on pure-white
 reading surfaces. It adds real normal/italic variable-font registration, distinct
@@ -118,4 +243,4 @@ The report's original research was formatted, not independently fact-checked. Th
 
 ## Version 0.2 controls
 
-Eleven automated tests cover contextual and explicit Lucide icon selection, invalid-name rejection, icon-free callouts, Markdown/prepared dark-page settings, and CLI overrides in both directions. Equivalent light-only and mixed-theme reports retain the same page count and content fields. SVG shape counts, 24 px size, inherited stroke colors and dark palette values are checked; light and dark callout renders were also visually reviewed. Lucide is pinned to 1.43.0, and only used icons are embedded in output.
+Eleven automated tests cover contextual and explicit Lucide icon selection, invalid-name rejection, callouts without icons, Markdown/prepared dark-page settings, and CLI overrides in both directions. Equivalent light-only and mixed-theme reports retain the same page count and content fields. SVG shape counts, 24 px size, inherited stroke colors and dark palette values are checked; light and dark callout renders were also visually reviewed. Lucide is pinned to 1.43.0, and only used icons are embedded in output.

@@ -3,7 +3,7 @@ title: Decision on the document pilot
 family: board
 author: Example programme sponsor
 date: 2026-09-11
-confidentiality: Synthetic board paper — no actual board decision
+confidentiality: Synthetic board paper, no actual board decision
 ---
 
 # Decision requested

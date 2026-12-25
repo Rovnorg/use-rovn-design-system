@@ -3,7 +3,7 @@ title: Release a reviewed document package
 family: sop
 author: Example document operations team
 version: Draft 0.1
-confidentiality: Synthetic procedure — training only
+confidentiality: Synthetic procedure, training only
 ---
 
 # Purpose and scope

@@ -3,7 +3,7 @@ title: From one report template to a document pilot
 family: case-study
 subtitle: A fictional practice case for document review
 author: Example training team
-confidentiality: Synthetic case — not customer evidence
+confidentiality: Synthetic case, not customer evidence
 ---
 
 # Context

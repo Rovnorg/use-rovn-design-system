@@ -24,15 +24,17 @@ Before writing a PPTX, the adapter measures every declared text box with the bun
 Office exports keep pure-white pages/slides, near-black information and neutral
 rules. The exact original Rōvn lockup now anchors Word documents and PowerPoint
 slides. Amber supports the symbol and selected navigation; Excel retains its
-conventional white grid and amber sheet tabs. No paper, cream, ivory or textured
+conventional white grid and amber sheet tabs. Colours come from `src/tokens.css`;
+the 8 percent hairline is written as its opaque equivalent on white, `ECECED`. Word
+prints a `data-status` span as its mark and word in the status colour. No paper, cream, ivory or textured
 treatment is generated.
 
-Word uses Crimson Pro display typography with Inter body/data text and family
-spacing profiles. PowerPoint uses Crimson Pro titles, Inter supporting text and
+Word uses Crimson Pro display typography with Allo body/data text, Fragment Mono
+code and family spacing profiles. PowerPoint uses Crimson Pro titles, Allo supporting text and
 native editable objects. Word embeds the SVG mark with a PNG compatibility
 fallback; PowerPoint includes the SVG mark. These brand images do not flatten
 the document body or slide text into pictures. Word's PDF geometry is not identical
-to the HTML/PDF family renderer. Excel retains Inter headers, native values and
+to the HTML/PDF family renderer. Excel uses Allo headers, native values and
 formulas with neutral rules rather than decorative banners.
 
 These are native object and style instructions, not a cross-application visual guarantee. Office uses locally installed fonts, and Word, PowerPoint, Excel, LibreOffice, and web viewers can paginate or substitute differently. Open the exported file in the intended application and review it before presenting or distributing it. Inspect the actual rendered font faces; substitution does not pass brand-fidelity review. The October native proof used Calibri/Cambria in Word and substituted the deck display face with DejaVuSans in LibreOffice. Matching desktop fonts are required to assess the intended editable typography; the embedded-font PDF is the current visual reference.
@@ -41,11 +43,11 @@ These are native object and style instructions, not a cross-application visual g
 
 The DOCX adapter accepts only the common v2 display model: top-level `schemaVersion`, `kind`, `metadata`, `intent`, `sections`, `footnotes`, `sources`, `appendix`, and generated diagnostic `routerReasons` (a string array). Metadata is limited to display fields: `title`, `author`, `date`, `version`, `subtitle`, `recipient`, `sender`, `subject`, `confidentiality`, `eyebrow`, `summary`, and `smallPrint`. Intent is limited to `family`, `audience`, `purpose`, `readerAction`, `readingMode`, `designRationale`, `editable`, and `confidentiality`; `editable` is boolean and the other optional fields are strings. `readerAction` and `designRationale` are diagnostics and are not printed in the document.
 
-`author` is retained in the Word core property and is displayed separately from `sender`; metadata and intent confidentiality are separate visible values when both are supplied. A block heading has an integer `level` from 1 through 4: section titles use Word Heading 1 and block levels map to Word Heading 2 through Heading 5. Generated legacy `heading.number` is rejected, not silently removed. List `depth` is an integer 0–8; a supplied `marker` is a non-empty string and remains literal editable text. `pageBreakBefore` is boolean.
+`author` is retained in the Word core property and is displayed separately from `sender`; metadata and intent confidentiality are separate visible values when both are supplied. A block heading has an integer `level` from 1 through 4: section titles use Word Heading 1 and block levels map to Word Heading 2 through Heading 5. Generated legacy `heading.number` is rejected, not silently removed. List `depth` is an integer 0 to 8; a supplied `marker` is a non-empty string and remains literal editable text. `pageBreakBefore` is boolean.
 
 The adapter adds a Word contents field only for business-plan, report, and board documents with more than 900 counted content words. A memo, letter, proposal, pricing document, SOP, case study, or legal document never gets a contents field solely because it has several sections.
 
-Ordinary `paragraph`, `lead`, `list-item`, and `clause` `text` is converted with the shared inline-Markdown parser before DOCX validation; literal code and heading text are not parsed as markup. Explicit `html` is deliberately narrow and validation happens before writing a package: `strong`, `b`, `em`, `i`, `code`, `s`, `strike`, `sup`, `sub`, `br`, `a[href]`, an inert `span`, and `span[data-note]`. Other elements or attributes are rejected rather than sanitized away. Thus raw `<img>` in ordinary Markdown text remains literal text, but an `img` element in explicit `html` is rejected. Code `language`, when supplied, is emitted as a visible language label immediately before the literal code paragraph.
+Ordinary `paragraph`, `lead`, `list-item`, and `clause` `text` is converted with the shared inline-Markdown parser before DOCX validation; literal code and heading text are not parsed as markup. Explicit `html` is deliberately narrow and validation happens before writing a package: `strong`, `b`, `em`, `i`, `code`, `s`, `strike`, `sup`, `sub`, `br`, `a[href]`, an inert `span`, `span[data-note]`, and `span[data-status]`. Other elements or attributes are rejected rather than sanitized away. Thus raw `<img>` in ordinary Markdown text remains literal text, but an `img` element in explicit `html` is rejected. Code `language`, when supplied, is emitted as a visible language label immediately before the literal code paragraph.
 
 ## Presentation v2
 
@@ -58,7 +60,7 @@ Ordinary `paragraph`, `lead`, `list-item`, and `clause` `text` is converted with
     { "layout": "title", "title": "Board update", "subtitle": "September 2026", "notes": "Source notes." },
     { "layout": "two-column", "title": "Decisions", "left": { "heading": "Approved", "items": ["One"] }, "right": { "heading": "Open", "items": ["Two"] } },
     { "layout": "data-table", "title": "Metrics", "table": { "headers": ["Metric", "Value"], "rows": [["Pilots", "3"]] } },
-    { "layout": "closing", "title": "Thank you", "contact": "founder@rovn.to" }
+    { "layout": "closing", "title": "Thank you", "contact": "contact@example.com" }
   ]
 }
 ```
@@ -82,7 +84,7 @@ Ordinary `paragraph`, `lead`, `list-item`, and `clause` `text` is converted with
 }
 ```
 
-Native Office generators name Rōvn’s approved families (`Crimson Pro`, `Inter`, `Fragment Mono`) but do not embed their files. `Inter` is the Office-facing name for the repository’s bundled Inter variable web font. This is an Office-format limitation: Word, PowerPoint, and Excel render with the installed font on the recipient system. The exports never silently substitute a different declared font; visual portability therefore requires Office-usable versions of those fonts to be installed. The repository bundles Crimson Pro in TTF and Inter/Fragment Mono for web use, but PptxGenJS, docx and ExcelJS do not provide a tested cross-application embedding path.
+Native Office generators name Rōvn’s approved families (`Crimson Pro`, `Allo`, `Fragment Mono`) but do not embed their files. `Allo` is the family name of the static desktop fonts in the [upstream release](https://github.com/joshpuckett/allo/releases); this repository bundles only the web fonts, and the upstream variable desktop font installs under the separate name `Allo Variable`. This is an Office-format limitation: Word, PowerPoint, and Excel render with the installed font on the recipient system. The exports never silently substitute a different declared font; visual portability therefore requires Office-usable versions of those fonts to be installed. The repository bundles Crimson Pro in TTF and Allo/Fragment Mono for web use, but PptxGenJS, docx and ExcelJS do not provide a tested cross-application embedding path.
 
 The dependencies are pinned to `docx@9.5.1`, `pptxgenjs@4.0.1`, and `exceljs@4.4.0`, each MIT licensed. No PDF conversion is performed by this adapter.
 

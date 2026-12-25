@@ -1,0 +1,23 @@
+https://github.com/joshpuckett/allo
+npm: allo-font 1.2.5 (internal font version 1.205), files from fonts/webfonts/
+Package tarball sha256: 6603cec5bb017a47fd6492c8ab3741d0e61bd8c1e8a95b12b271159801f97eef
+Unmodified upstream WOFF2 fonts; license included (SIL Open Font License 1.1, OFL.txt).
+
+Rendered documents embed AlloVariableFriendly.woff2 (optical size and weight,
+roundness fixed at the default 50) and the Regular, Medium, SemiBold and Bold
+obliques. AlloVariable.woff2 adds the roundness axis for design work and has the
+same outlines and metrics at its default instance.
+
+sha256
+abd0d6f604be7d1471efaa0bf89bca030d4a666437bfb507b85974d127902690  OFL.txt
+171fbca22f481199a04ac8d4de5548c216f2097aa6576196f694c5afbbd5bd62  Allo-BlackOblique.woff2
+2205e8d2bb1067169e1df0fafb410dabeba403b07d9389f7dd2d50ce0c61d13f  Allo-BoldOblique.woff2
+0aff3a4c426755fc0628224558374c439b1d2fe756c07acedee096e017a75527  Allo-ExtraBoldOblique.woff2
+25beb19cad310c3bbae4ebc4b8113c16e814f90408be7f24ea7394156793f0c8  Allo-ExtraLightOblique.woff2
+474c383ed9f92b7edf56bd173900dc052199134603c91749f0cfaabe282ab1ed  Allo-LightOblique.woff2
+d83d6e1246012d971ee3eb077bd8483d6c29e56a2d25fce1a03e6cab1f95e282  Allo-MediumOblique.woff2
+92d778860c99216f46ecd866e93baf2e080df797d7ff0057c8e12bae4b673f1e  Allo-Oblique.woff2
+aec1f864ec06a1fbe30ad9cbea06ac66ac55a91fc47776210451a8503f40644a  Allo-SemiBoldOblique.woff2
+3dd7d77a424c776b47b3349876cd2d91ca4cbff0f77eb5de0409099901de2218  Allo-ThinOblique.woff2
+d7179b8324fe9bf458bf50a6d212c58d6e0dfbb49334899526f0852eed3b76f5  AlloVariable.woff2
+4ca1c2d0ea559d193f638f3eefdad054b1eb838866eac115465556120a351ddb  AlloVariableFriendly.woff2

@@ -1,0 +1,42 @@
+/* Rōvn document tokens: the only file in the professional route that holds a
+   colour value or a font stack. Stylesheets, page margin boxes and the Office
+   exports all read these names; tests/tokens.test.mjs rejects a literal
+   anywhere else. The historical report-v1 route keeps its own captured values. */
+:root {
+  /* Ink. Every text colour clears 4.5:1 on white and on the tints below. */
+  --ink:#111318;
+  --secondary:#454B57;
+  --muted:#606775;
+
+  /* Surfaces. The page is always --surface. The cool neutrals are only for
+     bounded parts of a page or screen; none of them may tint the page. */
+  --surface:#FFFFFF;
+  --ground:#F3F4F6;
+  --quiet:#F8F9FA;
+  --field:#F4F5F7;
+  --hairline:rgb(17 19 24 / .08);
+  --print-rule:rgb(17 19 24 / .28); /* a table rule that survives an office printer */
+  --on-ink:#FFFFFF;
+
+  /* Amber is editorial warmth: the symbol, numerals, eyebrows, an authored
+     callout. It never reports a state. --amber is for marks, strokes and type
+     on ink; small amber type on white uses --amber-text. */
+  --amber-text:#8C4E0B;
+  --amber:#EB9431;
+  --amber-tint:#FDF2E4;
+
+  /* Status. Always a mark and a word (src/status.mjs), never colour alone. */
+  --status-checked:#11633B;
+  --status-blocked:#A82420;
+  --status-attention:var(--ink);
+  --status-waiting:var(--secondary);
+  --status-attested:var(--ink);
+  --status-reported:var(--secondary);
+  --status-conflict:var(--status-blocked);
+  --status-not-applicable:var(--muted);
+
+  /* Faces, registered in src/fonts.mjs. */
+  --font-display:Crimson,Georgia,serif;
+  --font-text:Allo,Arial,sans-serif;
+  --font-mono:FragmentMono,monospace;
+}

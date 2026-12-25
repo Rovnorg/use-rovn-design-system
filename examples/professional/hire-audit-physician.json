@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 1,
+  "kind": "hire-audit",
+  "synthetic": true,
+  "aboutThisSample": "The person, facilities, results, receipt IDs and dates are invented. The NPI fails its check digit. The issuing sources are real organizations, but none of them was contacted for this sample. The legal citations and the published averages are real. They were read on December 25, 2026 from search index copies of the official pages, and the pages themselves were not opened. Some citations link to the official page that holds the text and not to the section itself. Confirm the current text before you rely on it.",
+  "documentId": "SYN-HA-2026-0142",
+  "asOf": {
+    "at": "2026-12-14T15:30:00-07:00",
+    "timeZone": "America/Denver"
+  },
+  "preparedBy": {
+    "name": "Jordan Placeholder",
+    "title": "Medical staff office lead"
+  },
+  "clinician": {
+    "name": "Marisol Testcase",
+    "credential": "MD",
+    "specialty": "Internal medicine",
+    "npi": "1234567890"
+  },
+  "site": {
+    "name": "Example Ridge Medical Center",
+    "location": "Sampleton, Colorado",
+    "organization": "Example Ridge Health"
+  },
+  "role": {
+    "title": "Hospitalist",
+    "department": "Department of Medicine",
+    "proposedStart": "2027-01-11"
+  },
+  "scope": {
+    "statement": "Three separate questions about Marisol Testcase as a hospitalist at Example Ridge Medical Center, for a proposed start of January 11, 2027.",
+    "covers": [
+      "This clinician, at this site, in this role only",
+      "License, training, certification, exclusion and enrollment records listed in section 02",
+      "Offer, disclosure, authorization and report times",
+      "Occupational health clearance as one yes or no field"
+    ],
+    "excludes": [
+      "Clinical privileges and the medical staff vote, which follow their own process",
+      "Commercial payer enrollment",
+      "Any other Example Ridge site"
+    ]
+  },
+  "answers": {
+    "start": {
+      "answer": "yes",
+      "statement": "The records needed to begin employment and orientation are in place. A named approver still has to sign.",
+      "restsOn": [
+        "F1",
+        "F9",
+        "F10",
+        "F14"
+      ],
+      "waitingOn": []
+    },
+    "practice": {
+      "answer": "not_yet",
+      "statement": "No Colorado license has been issued, and the liability certificate on file has ended.",
+      "restsOn": [
+        "F2",
+        "F6",
+        "F7",
+        "F8",
+        "F9",
+        "F11"
+      ],
+      "waitingOn": [
+        "F3",
+        "F4",
+        "F5",
+        "F12",
+        "F13"
+      ]
+    },
+    "bill": {
+      "answer": "unknown",
+      "statement": "The Medicare enrollment system could not be reached, so the state of the reassignment is not known.",
+      "restsOn": [
+        "F1",
+        "F9",
+        "F10"
+      ],
+      "waitingOn": [
+        "F15",
+        "F16"
+      ]
+    }
+  },
+  "checkLimit": {
+    "days": 30,
+    "basis": "Example Ridge Health credentialing policy MS-4 sets this limit."
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "group": "Identity and license",
+      "fact": "National Provider Identifier",
+      "finding": "Active, individual. Name matches the application.",
+      "gates": [
+        "start",
+        "bill"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "CMS NPI Registry",
+        "url": "https://npiregistry.cms.hhs.gov/"
+      },
+      "method": "issuer_lookup",
+      "checkedAt": "2026-12-14T08:02:00-07:00",
+      "sourceDataAsOf": "2026-12-14",
+      "validUntil": null,
+      "evidence": "source_checked",
+      "receiptId": "syn-3e91ac07",
+      "next": null
+    },
+    {
+      "id": "F2",
+      "group": "Identity and license",
+      "fact": "Arizona physician license",
+      "finding": "Active. No board action shown on the public page.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Arizona Medical Board",
+        "url": "https://www.azmd.gov/"
+      },
+      "method": "issuer_lookup",
+      "checkedAt": "2026-12-14T08:09:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": "2027-10-31",
+      "evidence": "source_checked",
+      "receiptId": "syn-70b2d1f4",
+      "next": null
+    },
+    {
+      "id": "F3",
+      "group": "Identity and license",
+      "fact": "Colorado physician license",
+      "finding": "No license found under this name. An application through the compact is open.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "open",
+      "source": {
+        "name": "Colorado Medical Board",
+        "url": "https://dpo.colorado.gov/Medical"
+      },
+      "method": "issuer_lookup",
+      "checkedAt": "2026-12-14T08:15:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "pending",
+      "receiptId": "syn-c84e6a19",
+      "next": {
+        "action": "Select Colorado once the letter is confirmed.",
+        "owner": "Marisol Testcase",
+        "due": "2026-12-18"
+      }
+    },
+    {
+      "id": "F4",
+      "group": "Identity and license",
+      "fact": "Letter of Qualification",
+      "finding": "Copy supplied, dated December 8, 2026. Not yet confirmed with the state that issued it.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "open",
+      "source": {
+        "name": "Marisol Testcase"
+      },
+      "method": "clinician_document",
+      "checkedAt": "2026-12-11T14:20:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": "2027-12-08",
+      "evidence": "self_reported",
+      "receiptId": null,
+      "next": {
+        "action": "Ask the Arizona Medical Board to confirm the letter.",
+        "owner": "Jordan Placeholder",
+        "due": "2026-12-16"
+      }
+    },
+    {
+      "id": "F5",
+      "group": "Identity and license",
+      "fact": "DEA registration, Colorado address",
+      "finding": "Not requested. It waits on the Colorado license.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "open",
+      "source": {
+        "name": "Drug Enforcement Administration",
+        "url": "https://www.deadiversion.usdoj.gov/"
+      },
+      "method": "not_checked",
+      "checkedAt": null,
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "pending",
+      "receiptId": null,
+      "next": {
+        "action": "Apply for the Colorado address on the day the license is issued.",
+        "owner": "Marisol Testcase",
+        "due": null
+      }
+    },
+    {
+      "id": "F6",
+      "group": "Training and certification",
+      "fact": "Medical degree",
+      "finding": "Degree letter from the school on file and read by the medical staff office.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Example State University School of Medicine"
+      },
+      "method": "organization_review",
+      "checkedAt": "2026-12-09T10:40:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "organization_verified",
+      "receiptId": "syn-11d7f0c3",
+      "next": null
+    },
+    {
+      "id": "F7",
+      "group": "Training and certification",
+      "fact": "Internal medicine residency",
+      "finding": "Completed. The program confirmed the dates in writing.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Example State University Hospital"
+      },
+      "method": "issuer_reply",
+      "checkedAt": "2026-12-10T13:05:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "source_checked",
+      "receiptId": "syn-5a20be98",
+      "next": null
+    },
+    {
+      "id": "F8",
+      "group": "Training and certification",
+      "fact": "Board certification, internal medicine",
+      "finding": "Certified.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "American Board of Internal Medicine",
+        "url": "https://www.abim.org/"
+      },
+      "method": "issuer_lookup",
+      "checkedAt": "2026-12-14T08:21:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": "2028-12-31",
+      "evidence": "source_checked",
+      "receiptId": "syn-e6f3047b",
+      "next": null
+    },
+    {
+      "id": "F9",
+      "group": "Exclusions and history",
+      "fact": "OIG exclusion list",
+      "finding": "No match on name or NPI.",
+      "gates": [
+        "start",
+        "practice",
+        "bill"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "HHS Office of Inspector General",
+        "url": "https://oig.hhs.gov/exclusions/"
+      },
+      "method": "issuer_data_service",
+      "checkedAt": "2026-12-14T08:03:00-07:00",
+      "sourceDataAsOf": "2026-12-08",
+      "validUntil": null,
+      "evidence": "source_checked",
+      "receiptId": "syn-92cd5e60",
+      "next": null
+    },
+    {
+      "id": "F10",
+      "group": "Exclusions and history",
+      "fact": "Federal award exclusions",
+      "finding": "No active exclusion found.",
+      "gates": [
+        "start",
+        "bill"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "SAM.gov",
+        "url": "https://sam.gov/"
+      },
+      "method": "issuer_data_service",
+      "checkedAt": "2026-12-14T08:04:00-07:00",
+      "sourceDataAsOf": "2026-12-14",
+      "validUntil": null,
+      "evidence": "source_checked",
+      "receiptId": "syn-4b77a2ce",
+      "next": null
+    },
+    {
+      "id": "F11",
+      "group": "Exclusions and history",
+      "fact": "National Practitioner Data Bank query",
+      "finding": "Query completed by the hospital. The response stays in the credentials file and is not shown here.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "National Practitioner Data Bank",
+        "url": "https://www.npdb.hrsa.gov/"
+      },
+      "method": "organization_review",
+      "checkedAt": "2026-12-10T09:15:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "organization_verified",
+      "receiptId": "syn-a8310d5f",
+      "next": null
+    },
+    {
+      "id": "F12",
+      "group": "Exclusions and history",
+      "fact": "Professional liability coverage",
+      "finding": "The certificate on file has ended.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "open",
+      "source": {
+        "name": "Example Mutual Insurance"
+      },
+      "method": "organization_review",
+      "checkedAt": "2026-12-11T14:32:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": "2026-11-30",
+      "evidence": "expired",
+      "receiptId": "syn-0fe4c6b2",
+      "next": {
+        "action": "Request the current certificate from the insurer.",
+        "owner": "Avery Placeholder",
+        "due": "2026-12-17"
+      }
+    },
+    {
+      "id": "F13",
+      "group": "Exclusions and history",
+      "fact": "Work history, latest position",
+      "finding": "The application says the position ended in August 2026. The former employer says June 2026.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "open",
+      "source": {
+        "name": "Example Valley Hospital"
+      },
+      "method": "issuer_reply",
+      "checkedAt": "2026-12-11T11:48:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "conflicting",
+      "receiptId": "syn-d25b91e7",
+      "next": {
+        "action": "Ask both parties for dated records and note the gap.",
+        "owner": "Jordan Placeholder",
+        "due": "2026-12-18"
+      }
+    },
+    {
+      "id": "F14",
+      "group": "Employment and billing",
+      "fact": "Signed offer and position description",
+      "finding": "Both signed documents are on file.",
+      "gates": [
+        "start"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Example Ridge Health, Human Resources"
+      },
+      "method": "organization_review",
+      "checkedAt": "2026-12-03T16:10:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "organization_verified",
+      "receiptId": "syn-6c08f7da",
+      "next": null
+    },
+    {
+      "id": "F15",
+      "group": "Employment and billing",
+      "fact": "Medicare enrollment and reassignment",
+      "finding": "The system did not respond at 2:52 PM or 3:10 PM. Nothing was read.",
+      "gates": [
+        "bill"
+      ],
+      "outcome": "open",
+      "source": {
+        "name": "CMS PECOS",
+        "url": "https://pecos.cms.hhs.gov/"
+      },
+      "method": "issuer_lookup",
+      "checkedAt": "2026-12-14T15:10:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "pending",
+      "receiptId": "syn-b1973ec4",
+      "next": {
+        "action": "Try again and record the reassignment status.",
+        "owner": "Riley Placeholder",
+        "due": "2026-12-15"
+      }
+    },
+    {
+      "id": "F16",
+      "group": "Employment and billing",
+      "fact": "Colorado Medicaid enrollment",
+      "finding": "Not started. It waits on the Colorado license.",
+      "gates": [
+        "bill"
+      ],
+      "outcome": "open",
+      "source": {
+        "name": "Health First Colorado",
+        "url": "https://hcpf.colorado.gov/"
+      },
+      "method": "not_checked",
+      "checkedAt": null,
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "pending",
+      "receiptId": null,
+      "next": {
+        "action": "Open the application when the license number exists.",
+        "owner": "Riley Placeholder",
+        "due": null
+      }
+    }
+  ],
+  "compacts": {
+    "nlc": {
+      "status": "not_applicable",
+      "reason": "This compact covers registered nurses and licensed practical or vocational nurses. This role is a physician."
+    },
+    "imlc": {
+      "status": "applies",
+      "finding": "The Compact does not issue one license for all states. Each member state the physician selects issues its own license, so an Arizona license does not cover work in Colorado.",
+      "citations": [
+        {
+          "type": "statute",
+          "text": "C.R.S. 24-60-3602, Compact Section 5, enacted by HB16-1047",
+          "url": "https://leg.colorado.gov/bills/HB16-1047"
+        }
+      ],
+      "deadline": null,
+      "steps": [
+        {
+          "step": "Confirm the Letter of Qualification with the state that issued it.",
+          "fact": "F4",
+          "owner": "Jordan Placeholder",
+          "due": "2026-12-16",
+          "citation": {
+            "type": "statute",
+            "text": "C.R.S. 24-60-3602, Compact Section 5, enacted by HB16-1047",
+            "url": "https://leg.colorado.gov/bills/HB16-1047"
+          },
+          "eta": null
+        },
+        {
+          "step": "Select Colorado, pay the state license fee and wait for the Colorado license.",
+          "fact": "F3",
+          "owner": "Marisol Testcase",
+          "due": "2026-12-18",
+          "citation": {
+            "type": "statute",
+            "text": "C.R.S. 24-60-3602, Compact Section 5, enacted by HB16-1047",
+            "url": "https://leg.colorado.gov/bills/HB16-1047"
+          },
+          "eta": {
+            "estimate": "7 to 10 days",
+            "basis": "Published average for member boards to issue a license. An average is not a commitment.",
+            "source": {
+              "type": "publication",
+              "text": "IMLCC map handout",
+              "url": "https://imlcc.com/wp-content/uploads/2026/07/Map-Handout-7-08-2026.pdf"
+            },
+            "sourceDate": "2026-07-08"
+          }
+        }
+      ]
+    }
+  },
+  "background": {
+    "jurisdiction": {
+      "name": "Colorado",
+      "rule": "An employer may not ask about criminal history on an initial application or advertise that people with a criminal history may not apply. The statute has exceptions, including a position for which a law or regulation requires a criminal history check. See C.R.S. 8-2-130(4) and decide whether one applies to this position.",
+      "citation": {
+        "type": "statute",
+        "text": "C.R.S. 8-2-130, Colorado General Assembly statute titles",
+        "url": "https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download"
+      },
+      "guidance": {
+        "type": "agency_guidance",
+        "text": "Colorado Department of Labor and Employment, INFO #9C, December 8, 2023",
+        "url": "https://cdle.colorado.gov/sites/cdle/files/info_%239c_chance_to_compete_act_12.08.23.pdf"
+      }
+    },
+    "conditionalOffer": {
+      "status": "recorded",
+      "at": "2026-12-01T10:05:00-07:00",
+      "note": "Offer sent by Human Resources, conditional on this audit."
+    },
+    "disclosure": {
+      "status": "recorded",
+      "at": "2026-12-02T09:12:00-07:00",
+      "note": "Given as a document that holds only the disclosure."
+    },
+    "authorization": {
+      "status": "recorded",
+      "at": "2026-12-02T09:20:00-07:00",
+      "note": "Signed on the disclosure page."
+    },
+    "reportOrdered": {
+      "status": "recorded",
+      "at": "2026-12-02T11:40:00-07:00",
+      "note": "Ordered from Example Screening Company. The report stays in the hiring file."
+    },
+    "preAdverseNotice": {
+      "status": "not_applicable",
+      "reason": "No adverse action based on the report is being considered."
+    },
+    "disputeWindow": {
+      "status": "not_applicable",
+      "reason": "No pre-adverse action notice was sent, so no window is open."
+    }
+  },
+  "occupationalHealth": {
+    "occ_health_cleared": true
+  },
+  "approver": null,
+  "unknowns": [
+    {
+      "item": "Whether any commercial payer lists this clinician at Example Ridge",
+      "why": "Commercial payer enrollment is outside this audit, and no payer was asked.",
+      "next": {
+        "action": "Decide whether to ask the payers in scope for this role.",
+        "owner": "Riley Placeholder",
+        "due": null
+      }
+    }
+  ],
+  "receiptLink": {
+    "status": "synthetic",
+    "checkedAt": null
+  },
+  "receipt": {
+    "version": 1,
+    "canonicalization": "RFC 8785",
+    "digest": "SHA-256",
+    "algorithm": "Ed25519",
+    "keyId": "SYNTHETIC-TEST-KEY-1:1ee2fb4134cee952",
+    "signedAt": "2026-12-14T22:45:00Z",
+    "payloadSha256": "f07b53932ef4a7e1f66e54b3ebdecacedd79630d7ded88c3a410e675547cb624",
+    "bundleSha256": "7eb5a323b2be8c94ed1c96c11334840b14d030a359b461581c9bb62bd7a17ab2",
+    "signature": "NK9MI910etif0AWJBzUwEZFxWCa7OH9J7fRZKzts1pPigw_AcAjMZmTXr3n4gdEygARgK9Y_JL76Qfzx_JS_Aw"
+  }
+}

@@ -1,0 +1,16 @@
+Static TrueType instances of Allo, made from assets/fonts/allo/AlloVariableFriendly.woff2
+(https://github.com/joshpuckett/allo, npm: allo-font 1.2.5) on 25 December 2026.
+
+Modified: optical size fixed at 12, weight fixed at 400, 500 and 600, names set to
+match, STAT table removed. Outlines, spacing and features are otherwise upstream's.
+Rebuild with scripts/build-allo-static.py (made with fonttools 4.69.1, brotli 1.2.1).
+License included (SIL Open Font License 1.1, OFL.txt). It reserves no font name.
+
+Why: Chromium embeds variable fonts in a PDF as Type 3 outlines. These embed as
+TrueType. The signed records use them; narrative documents keep the variable font.
+
+sha256
+abd0d6f604be7d1471efaa0bf89bca030d4a666437bfb507b85974d127902690  OFL.txt
+b89a515beba10d68c592a315984e06275def7fab2239652556e95f5e9379b5e6  Allo-Medium.woff2
+1b303222a6714de8133f0c8012514c11638041d4146594265e3fc277d63744cc  Allo-Regular.woff2
+feeffd4bdf36a38b774bb4b5437eb16265a2c166a277ee92fdf68056d6b41dc3  Allo-SemiBold.woff2

@@ -2,8 +2,8 @@
 title: Example document-service pricing
 family: pricing
 subtitle: Illustrative scope comparison
-author: Harbor Studio — fictional business
-confidentiality: Synthetic example — not an offer
+author: Harbor Studio, a fictional business
+confidentiality: Synthetic example, not an offer
 ---
 
 # Compare scope

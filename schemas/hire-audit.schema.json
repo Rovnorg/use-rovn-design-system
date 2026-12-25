@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hire-audit.schema.json",
+  "title": "Dated Primary-Source Hire Audit",
+  "description": "One clinician, one site, one role, at one stated time. Unknown members are refused everywhere, so a health result or a score cannot travel in this file. src/structured/hire-audit.mjs adds the rules a schema cannot express.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "synthetic", "documentId", "asOf", "preparedBy", "clinician", "site", "role", "scope", "answers", "checkLimit", "facts", "compacts", "background", "occupationalHealth", "approver", "unknowns", "receiptLink"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "kind": { "const": "hire-audit" },
+    "synthetic": { "type": "boolean", "description": "true for every sample and test. It is part of the signed payload." },
+    "aboutThisSample": { "$ref": "#/$defs/text", "description": "Required when synthetic is true." },
+    "documentId": { "$ref": "#/$defs/documentId" },
+    "asOf": { "$ref": "#/$defs/asOf" },
+    "preparedBy": { "$ref": "#/$defs/person" },
+    "clinician": {
+      "type": "object", "additionalProperties": false, "required": ["name", "credential", "npi"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "credential": { "$ref": "#/$defs/short" },
+        "specialty": { "$ref": "#/$defs/short" },
+        "npi": { "type": "string", "pattern": "^[12][0-9]{9}$", "description": "Must fail the NPI check digit in a synthetic document and pass it in a real one." }
+      }
+    },
+    "site": {
+      "type": "object", "additionalProperties": false, "required": ["name", "location"],
+      "properties": { "name": { "$ref": "#/$defs/name" }, "location": { "$ref": "#/$defs/short" }, "organization": { "$ref": "#/$defs/name" } }
+    },
+    "role": {
+      "type": "object", "additionalProperties": false, "required": ["title", "proposedStart"],
+      "properties": { "title": { "$ref": "#/$defs/name" }, "department": { "$ref": "#/$defs/name" }, "proposedStart": { "$ref": "#/$defs/date" } }
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false, "required": ["statement", "covers", "excludes"],
+      "properties": {
+        "statement": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "\\p{L}", "description": "What the three questions are about, as a statement. Not a single question that covers all three." },
+        "covers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } },
+        "excludes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "answers": {
+      "type": "object", "additionalProperties": false, "required": ["start", "practice", "bill"],
+      "description": "Three separate answers. There is no overall answer and no score.",
+      "properties": { "start": { "$ref": "#/$defs/answer" }, "practice": { "$ref": "#/$defs/answer" }, "bill": { "$ref": "#/$defs/answer" } }
+    },
+    "checkLimit": {
+      "type": "object", "additionalProperties": false, "required": ["days", "basis"],
+      "description": "The oldest check a yes may rest on, set by the organization with its basis.",
+      "properties": { "days": { "type": "integer", "minimum": 1, "maximum": 366 }, "basis": { "$ref": "#/$defs/text" } }
+    },
+    "facts": { "type": "array", "minItems": 1, "maxItems": 400, "items": { "$ref": "#/$defs/fact" } },
+    "compacts": {
+      "type": "object", "additionalProperties": false, "required": ["nlc", "imlc"],
+      "properties": { "nlc": { "$ref": "#/$defs/compact" }, "imlc": { "$ref": "#/$defs/compact" } }
+    },
+    "background": {
+      "type": "object", "additionalProperties": false,
+      "required": ["jurisdiction", "conditionalOffer", "disclosure", "authorization", "reportOrdered", "preAdverseNotice", "disputeWindow"],
+      "properties": {
+        "jurisdiction": {
+          "type": "object", "additionalProperties": false, "required": ["name", "rule", "citation", "guidance"],
+          "properties": { "name": { "$ref": "#/$defs/short" }, "rule": { "$ref": "#/$defs/text" }, "citation": { "$ref": "#/$defs/citation" }, "guidance": { "description": "An agency's own explanation of the rule, or null.", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/citation" }] } }
+        },
+        "conditionalOffer": { "$ref": "#/$defs/event" },
+        "disclosure": { "$ref": "#/$defs/event" },
+        "authorization": { "$ref": "#/$defs/event" },
+        "reportOrdered": { "$ref": "#/$defs/event" },
+        "preAdverseNotice": { "$ref": "#/$defs/event" },
+        "disputeWindow": { "$ref": "#/$defs/window" }
+      }
+    },
+    "occupationalHealth": {
+      "type": "object", "additionalProperties": false, "required": ["occ_health_cleared"],
+      "description": "One boolean and nothing else. Results, dates, reasons and exemptions stay in the separate medical file.",
+      "properties": { "occ_health_cleared": { "type": "boolean" } }
+    },
+    "approver": {
+      "description": "One named person, or null while nobody has signed. Software is never an approver.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["name", "title", "authority", "decision", "statement", "personallyReviewed", "decidedAt"],
+          "properties": {
+            "name": { "$ref": "#/$defs/name" }, "title": { "$ref": "#/$defs/name" },
+            "authority": { "$ref": "#/$defs/text", "description": "The person's authority at this site, with its source." },
+            "decision": { "enum": ["approved", "approved_with_conditions", "deferred", "declined"] },
+            "statement": { "$ref": "#/$defs/text" },
+            "personallyReviewed": { "const": true, "description": "The person states that they read this record themselves." },
+            "decidedAt": { "$ref": "#/$defs/dateTime" }
+          }
+        }
+      ]
+    },
+    "unknowns": { "type": "array", "items": { "$ref": "#/$defs/unknown" } },
+    "receiptLink": {
+      "type": "object", "additionalProperties": false, "required": ["status", "checkedAt"],
+      "description": "What was seen of the receipt service before signing. The receipt's own address is built from the signature, so it cannot have been opened yet. service_answered: the service replied at checkedAt. rerun_seen: someone saw it repeat the source checks of an earlier receipt at checkedAt.",
+      "properties": { "status": { "enum": ["synthetic", "not_confirmed", "service_answered", "rerun_seen"] }, "checkedAt": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/dateTime" }] } }
+    },
+    "receipt": { "type": "object", "description": "Written by scripts/sign-receipt.mjs. src/receipt.mjs defines and checks it." }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 1200, "pattern": "\\S" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\p{L}" },
+    "short": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" },
+    "documentId": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{3,31}$" },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "dateTime": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})$" },
+    "nullableDate": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/date" }] },
+    "url": { "type": "string", "pattern": "^https://[^\\s\"<>]+$", "maxLength": 600 },
+    "asOf": {
+      "type": "object", "additionalProperties": false, "required": ["at", "timeZone"],
+      "properties": { "at": { "$ref": "#/$defs/dateTime" }, "timeZone": { "type": "string", "description": "IANA name, such as America/Denver. Its offset must agree with the time." } }
+    },
+    "person": {
+      "type": "object", "additionalProperties": false, "required": ["name", "title"],
+      "properties": { "name": { "$ref": "#/$defs/name" }, "title": { "$ref": "#/$defs/name" } }
+    },
+    "citation": {
+      "type": "object", "additionalProperties": false, "required": ["type", "text", "url"],
+      "properties": { "type": { "enum": ["statute", "regulation", "compact_rule", "agency_guidance", "organization_policy", "publication"] }, "text": { "type": "string", "minLength": 1, "maxLength": 600 }, "url": { "$ref": "#/$defs/url" } }
+    },
+    "next": {
+      "type": "object", "additionalProperties": false, "required": ["action", "owner", "due"],
+      "properties": { "action": { "$ref": "#/$defs/text" }, "owner": { "$ref": "#/$defs/name" }, "due": { "$ref": "#/$defs/nullableDate" } }
+    },
+    "answer": {
+      "type": "object", "additionalProperties": false, "required": ["answer", "statement", "restsOn", "waitingOn"],
+      "properties": {
+        "answer": { "enum": ["yes", "not_yet", "no", "unknown", "not_applicable"] },
+        "statement": { "type": "string", "minLength": 1, "maxLength": 420, "pattern": "\\S" },
+        "restsOn": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "Fact IDs that support the answer." },
+        "waitingOn": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "Fact IDs, background step names or occ_health_cleared that stand in the way." }
+      }
+    },
+    "fact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "group", "fact", "finding", "gates", "outcome", "source", "method", "checkedAt", "sourceDataAsOf", "validUntil", "evidence", "receiptId", "next"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^F[0-9]{1,3}$" },
+        "group": { "$ref": "#/$defs/short" },
+        "fact": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
+        "finding": { "$ref": "#/$defs/text" },
+        "gates": { "type": "array", "uniqueItems": true, "items": { "enum": ["start", "practice", "bill"] }, "description": "The answers that need this fact. Until its outcome is clear it holds each of them up." },
+        "outcome": { "enum": ["clear", "adverse", "open"], "description": "clear: a confirmed fact that supports the answers it gates. adverse: it counts against them. open: not settled." },
+        "source": {
+          "type": "object", "additionalProperties": false, "required": ["name"],
+          "properties": { "name": { "$ref": "#/$defs/name" }, "url": { "$ref": "#/$defs/url" } }
+        },
+        "method": { "enum": ["issuer_lookup", "issuer_data_service", "issuer_reply", "organization_review", "clinician_document", "clinician_statement", "not_checked"] },
+        "checkedAt": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/dateTime" }] },
+        "sourceDataAsOf": { "$ref": "#/$defs/nullableDate" },
+        "validUntil": { "$ref": "#/$defs/nullableDate" },
+        "evidence": { "enum": ["source_checked", "organization_verified", "self_reported", "pending", "expired", "conflicting"] },
+        "receiptId": { "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]{3,63}$" }] },
+        "next": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/next" }] }
+      }
+    },
+    "eta": {
+      "description": "An estimate is an input with its basis. null prints as No estimate given.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["estimate", "basis", "source", "sourceDate"],
+          "properties": { "estimate": { "$ref": "#/$defs/short" }, "basis": { "type": "string", "minLength": 20, "maxLength": 1200 }, "source": { "$ref": "#/$defs/citation" }, "sourceDate": { "$ref": "#/$defs/date" } }
+        }
+      ]
+    },
+    "compact": {
+      "type": "object", "required": ["status"], "discriminator": { "propertyName": "status" },
+      "oneOf": [
+        {
+          "additionalProperties": false, "required": ["status", "reason"],
+          "properties": { "status": { "const": "not_applicable" }, "reason": { "$ref": "#/$defs/text" } }
+        },
+        {
+          "additionalProperties": false, "required": ["status", "finding", "citations", "deadline", "steps"],
+          "properties": {
+            "status": { "const": "applies" },
+            "finding": { "$ref": "#/$defs/text" },
+            "citations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/citation" } },
+            "deadline": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object", "additionalProperties": false, "required": ["label", "from", "fromFact", "days", "by", "citation"],
+                  "properties": { "label": { "$ref": "#/$defs/short" }, "from": { "$ref": "#/$defs/date" }, "fromFact": { "type": "string", "description": "The fact that gives the date the deadline counts from." }, "days": { "type": "integer", "minimum": 1 }, "by": { "$ref": "#/$defs/date" }, "citation": { "$ref": "#/$defs/citation" } }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["step", "fact", "owner", "due", "citation", "eta"],
+                "properties": { "step": { "$ref": "#/$defs/text" }, "fact": { "type": ["string", "null"], "description": "The fact this step settles, or null for a step that holds nothing up." }, "owner": { "$ref": "#/$defs/name" }, "due": { "$ref": "#/$defs/nullableDate" }, "citation": { "$ref": "#/$defs/citation" }, "eta": { "$ref": "#/$defs/eta" } }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "notApplicable": {
+      "additionalProperties": false, "required": ["status", "reason"],
+      "properties": { "status": { "const": "not_applicable" }, "reason": { "$ref": "#/$defs/text" } }
+    },
+    "missing": {
+      "additionalProperties": false, "required": ["status", "next"],
+      "properties": { "status": { "const": "missing" }, "next": { "$ref": "#/$defs/next" } }
+    },
+    "event": {
+      "type": "object", "required": ["status"], "discriminator": { "propertyName": "status" },
+      "description": "not_applicable needs a reason. missing needs an owner and a next step. They are never the same thing.",
+      "oneOf": [
+        {
+          "additionalProperties": false, "required": ["status", "at"],
+          "properties": { "status": { "const": "recorded" }, "at": { "$ref": "#/$defs/dateTime" }, "note": { "$ref": "#/$defs/text" } }
+        },
+        { "$ref": "#/$defs/notApplicable" },
+        { "$ref": "#/$defs/missing" }
+      ]
+    },
+    "window": {
+      "type": "object", "required": ["status"], "discriminator": { "propertyName": "status" },
+      "oneOf": [
+        {
+          "additionalProperties": false, "required": ["status", "opensAt", "closesAt", "basis", "citation"],
+          "description": "The length of the window is an input with its basis. No number of days is built in.",
+          "properties": { "status": { "const": "recorded" }, "opensAt": { "$ref": "#/$defs/dateTime" }, "closesAt": { "$ref": "#/$defs/dateTime" }, "basis": { "$ref": "#/$defs/text" }, "citation": { "$ref": "#/$defs/citation" } }
+        },
+        { "$ref": "#/$defs/notApplicable" },
+        { "$ref": "#/$defs/missing" }
+      ]
+    },
+    "unknown": {
+      "type": "object", "additionalProperties": false, "required": ["item", "why", "next"],
+      "properties": { "item": { "$ref": "#/$defs/text" }, "why": { "$ref": "#/$defs/text" }, "next": { "$ref": "#/$defs/next" } }
+    }
+  }
+}

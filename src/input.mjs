@@ -7,6 +7,7 @@ import mammoth from 'mammoth';
 import sanitize from 'sanitize-html';
 import { JSDOM } from 'jsdom';
 import { normalizeCalloutIcon } from './icons.mjs';
+import { validateStatusMarkup } from './status.mjs';
 
 export const md = new MarkdownIt({ html: false, typographer: false, linkify: true }).use(footnote);
 // Notion exports callouts as <aside> wrappers around Markdown. Parse their content,
@@ -31,12 +32,12 @@ export function cleanInline(html) {
   // Markdown deliberately treats raw HTML as text. Legal source templates commonly use
   // inert span placeholders; retain their supplied words without printing the tag syntax.
   const source = String(html ?? '').replace(/&lt;\/?span(?:\s[\s\S]*?)?&gt;/gi, '');
-  return sanitize(source, { allowedTags: inlineTags,
-    allowedAttributes: { a: ['href', 'class'], sup: ['class'], span: ['data-note'] },
+  return validateStatusMarkup(sanitize(source, { allowedTags: inlineTags,
+    allowedAttributes: { a: ['href', 'class'], sup: ['class'], span: ['data-note', 'data-status'] },
     allowedSchemes: ['https', 'http', 'mailto'], allowProtocolRelative: false,
     allowedSchemesByTag: { a: ['https', 'http', 'mailto'] },
     allowVulnerableTags: false,
-    transformTags: { a: (tagName, attribs) => ({ tagName, attribs }) } });
+    transformTags: { a: (tagName, attribs) => ({ tagName, attribs }) } }));
 }
 export const inline = text => cleanInline(md.renderInline(String(text ?? '')));
 export function sectionLetter(index) {
@@ -93,6 +94,8 @@ export async function loadInput(filename, { defaultMetadata = true } = {}) {
   const ext = path.extname(filename).toLowerCase();
   if (ext === '.json') {
     const prepared = JSON.parse(await fs.readFile(filename, 'utf8'));
+    // A structured record is validated against its own schema by src/structured.
+    if (typeof prepared?.kind === 'string') return prepared;
     return prepared.schemaVersion === 2 ? prepared : validateDocument(prepared, { defaultMetadata });
   }
   let metadata = {}, html, warnings = [];
@@ -184,7 +187,7 @@ export function validateDocument(input, { defaultMetadata = true } = {}) {
     if (block.html != null) block.html = cleanInline(block.html);
     else if (block.text != null && !['code', 'heading'].includes(block.type)) block.html = inline(block.text);
     if (block.type === 'heading' && !block.text) throw new Error('Heading text is required.');
-    if (block.type === 'callout') { block.variant ||= 1; if (![1, 2, 3, 4, 5, 6].includes(block.variant)) throw new Error('Callout variant must be 1–6.'); }
+    if (block.type === 'callout') { block.variant ||= 1; if (![1, 2, 3, 4, 5, 6].includes(block.variant)) throw new Error('Callout variant must be 1 to 6.'); }
     if (block.type === 'callout') normalizeCalloutIcon(block);
     if (block.type === 'cards') {
       if (!Array.isArray(block.items) || block.items.length < 2 || block.items.length > 3) throw new Error('Cards need two or three items.');

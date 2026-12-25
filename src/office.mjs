@@ -6,9 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { chromium } from 'playwright';
 import { inline } from './input.mjs';
+import { officeColor } from './tokens.mjs';
+import { statusMarks, validateStatusMarkup } from './status.mjs';
 import {
   AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer,
-  HeadingLevel, Packer, PageBreak, PageNumber, Paragraph, Table, TableCell,
+  HeadingLevel, LineRuleType, Packer, PageBreak, PageNumber, Paragraph, Table, TableCell,
   TableOfContents, TableRow, TextRun, WidthType, FootnoteReferenceRun, Bookmark, InternalHyperlink, ImageRun,
 } from 'docx';
 import pptxgen from 'pptxgenjs';
@@ -16,11 +18,13 @@ import ExcelJS from 'exceljs';
 
 // Native Office keeps white canvases, the original mark and editorial display type.
 // Amber supports the identity; data remains on a conventional white grid.
-const BRAND = { amber: 'B66A09', ink: '15181E', muted: '5B616B', line: 'D9DDE3' };
+// Values come from src/tokens.css; the 8 percent hairline is flattened onto white.
+const BRAND = Object.fromEntries(['ink', 'muted', 'surface', 'hairline', 'amber'].map(name => [name, officeColor(name)]));
 // These are Office-facing font names. Native packages do not embed the bundled
 // web fonts, so the recipient needs the matching desktop font installed.
-const BASE_FONT = 'Inter';
+const BASE_FONT = 'Allo';
 const EDITORIAL_FONT = 'Crimson Pro';
+const MONO_FONT = 'Fragment Mono';
 const LONG_FORM_FAMILIES = new Set(['report', 'legal']);
 const BRAND_LOCKUP_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'brand', 'rovn-lockup.svg');
 let brandLockupPromise;
@@ -32,7 +36,7 @@ function onlyKeys(value, allowed, label) { required(value && typeof value === 'o
 function text(value, label = 'Text') { required(typeof value === 'string', `${label} must be a string.`); return value; }
 function array(value, label) { required(Array.isArray(value), `${label} must be an array.`); return value; }
 function safeUrl(value, label = 'Link') { text(value, label); required(linkPattern.test(value), `${label} must be an https, http, mailto, or validated local-anchor link.`); return value; }
-function safeName(value, label) { required(/^[^\\/:*?"<>|]{1,31}$/.test(value), `${label} must be 1–31 characters and cannot contain Excel-reserved characters.`); return value; }
+function safeName(value, label) { required(/^[^\\/:*?"<>|]{1,31}$/.test(value), `${label} must be 1 to 31 characters and cannot contain Excel-reserved characters.`); return value; }
 function validIsoDate(value) { return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00.000Z`).toISOString().slice(0, 10) === value; }
 function ensureOut(out, format) { required(typeof out === 'string' && out, 'out is required.'); required(path.extname(out).toLowerCase() === `.${format}`, `Output path must end in .${format}.`); return out; }
 function plain(value = '') { return new JSDOM(`<body>${String(value)}</body>`).window.document.body.textContent || ''; }
@@ -76,14 +80,14 @@ function normaliseNarrative(input) {
   const footnoteRefs = new Set();
   function checkInline(value, label) {
     if (value == null) return;
-    text(value, label);
+    text(value, label); validateStatusMarkup(value);
     const dom = new JSDOM(`<body>${value}</body>`).window.document;
     const visit = node => {
       if (node.nodeType === 3) return;
       required(node.nodeType === 1, `${label} contains unsupported inline markup.`);
       const tag = node.tagName; required(inlineTags.has(tag), `${label} contains unsupported inline <${tag.toLowerCase()}> markup.`);
       const attributes = [...node.attributes].map(attribute => attribute.name);
-      const allowedAttributes = tag === 'A' ? ['href'] : tag === 'SPAN' ? ['data-note'] : [];
+      const allowedAttributes = tag === 'A' ? ['href'] : tag === 'SPAN' ? ['data-note', 'data-status'] : [];
       attributes.forEach(attribute => required(allowedAttributes.includes(attribute), `${label} attribute ${attribute} is not supported and would be ignored.`));
       if (tag === 'A') { required(node.hasAttribute('href'), `${label} link needs href.`); const href = safeUrl(node.getAttribute('href'), `${label} link`); if (href.startsWith('#')) required(anchors.has(href.slice(1)), `${label} local anchor does not exist: ${href}`); }
       if (tag === 'SPAN' && node.hasAttribute('data-note')) { required(/^\d+$/.test(node.dataset.note), 'DOCX footnote IDs must be numeric.'); footnoteRefs.add(node.dataset.note); }
@@ -160,7 +164,7 @@ export function validateWorkbook(input) {
   onlyKeys(input, ['schemaVersion', 'kind', 'metadata', 'sheets'], 'workbook'); onlyKeys(input.metadata, ['title', 'author'], 'workbook.metadata');
   const result = structuredClone(input); const names = new Set();
   result.sheets.forEach((sheet, i) => { safeName(sheet?.name, `sheet ${i}.name`); required(!names.has(sheet.name), `Duplicate sheet name: ${sheet.name}`); names.add(sheet.name); array(sheet.columns, `sheet ${i}.columns`); array(sheet.rows, `sheet ${i}.rows`); required(sheet.columns.length > 0, `sheet ${i} needs columns.`);
-    onlyKeys(sheet, ['name', 'columns', 'rows', 'orientation'], `sheet ${i}`); const keys = new Set(); sheet.columns.forEach((column, c) => { onlyKeys(column, ['key', 'header', 'type', 'width'], `sheet ${i}.column ${c}`); text(column?.key, `sheet ${i}.column ${c}.key`); required(!keys.has(column.key), `sheet ${i} has duplicate column key: ${column.key}`); keys.add(column.key); text(column?.header, `sheet ${i}.column ${c}.header`); required(['text', 'number', 'currency', 'percent', 'date', 'formula'].includes(column.type), `sheet ${i}.column ${c}.type is unsupported.`); if (column.width != null) required(Number.isFinite(column.width) && column.width >= 6 && column.width <= 80, `sheet ${i}.column ${c}.width must be 6–80.`); });
+    onlyKeys(sheet, ['name', 'columns', 'rows', 'orientation'], `sheet ${i}`); const keys = new Set(); sheet.columns.forEach((column, c) => { onlyKeys(column, ['key', 'header', 'type', 'width'], `sheet ${i}.column ${c}`); text(column?.key, `sheet ${i}.column ${c}.key`); required(!keys.has(column.key), `sheet ${i} has duplicate column key: ${column.key}`); keys.add(column.key); text(column?.header, `sheet ${i}.column ${c}.header`); required(['text', 'number', 'currency', 'percent', 'date', 'formula'].includes(column.type), `sheet ${i}.column ${c}.type is unsupported.`); if (column.width != null) required(Number.isFinite(column.width) && column.width >= 6 && column.width <= 80, `sheet ${i}.column ${c}.width must be 6 to 80.`); });
     if (sheet.orientation != null) required(['portrait', 'landscape'].includes(sheet.orientation), `sheet ${i}.orientation must be portrait or landscape.`); sheet.rows.forEach((row, r) => { required(row && typeof row === 'object' && !Array.isArray(row), `sheet ${i}.row ${r} must be an object.`); for (const key of Object.keys(row)) required(keys.has(key), `sheet ${i}.row ${r}.${key} does not match a declared column and would be ignored.`); sheet.columns.forEach(column => { const value = row[column.key]; required(value !== undefined, `sheet ${i}.row ${r} is missing ${column.key}.`); if (column.type === 'formula') { required(value && typeof value === 'object' && typeof value.formula === 'string' && Object.hasOwn(value, 'result'), `Formula ${column.key} needs {formula, result}; result is a supplied cache, not calculation.`); required(!/[|\[\]"'\\]/.test(value.formula) && !/\b(?:DDE|RTD|WEBSERVICE|HYPERLINK)\b/i.test(value.formula), `Formula ${column.key} uses an unsupported external or DDE-capable expression.`); required(typeof value.result === 'string' || typeof value.result === 'boolean' || (typeof value.result === 'number' && Number.isFinite(value.result)), `Formula ${column.key}.result must be a finite scalar.`); } else if (column.type === 'number' || column.type === 'currency' || column.type === 'percent') required(typeof value === 'number' && Number.isFinite(value), `${column.key} must be a finite number.`); else if (column.type === 'date') required((typeof value === 'string' && validIsoDate(value)) || (value instanceof Date && !Number.isNaN(value.valueOf())), `${column.key} must be a valid ISO YYYY-MM-DD string or Date.`); else text(value, column.key); }); });
   }); return result;
 }
@@ -169,12 +173,13 @@ function inlineRuns(html, font, anchors = new Set(), initial = {}) {
   const doc = new JSDOM(`<body>${html || ''}</body>`).window.document;
   const runs = [];
   function visit(node, state = {}) {
-    if (node.nodeType === 3) { if (node.textContent) runs.push(new TextRun({ text: node.textContent, font: state.code ? 'Fragment Mono' : font, bold: state.bold, italics: state.italics, strike: state.strike, superScript: state.superScript, subScript: state.subScript, break: state.break })); return; }
+    if (node.nodeType === 3) { if (node.textContent) runs.push(new TextRun({ text: node.textContent, font: state.code ? MONO_FONT : font, bold: state.bold, italics: state.italics, strike: state.strike, superScript: state.superScript, subScript: state.subScript, break: state.break, color: state.color })); return; }
     if (node.nodeType !== 1) return;
     const next = { ...state, bold: state.bold || ['STRONG', 'B'].includes(node.tagName), italics: state.italics || ['EM', 'I'].includes(node.tagName), code: state.code || node.tagName === 'CODE', strike: state.strike || ['S', 'STRIKE'].includes(node.tagName), superScript: state.superScript || node.tagName === 'SUP', subScript: state.subScript || node.tagName === 'SUB' };
     if (node.tagName === 'BR') { runs.push(new TextRun({ break: 1, font })); return; }
     if (node.tagName === 'A') { const href = safeUrl(node.getAttribute('href')); const children = []; const before = runs.length; node.childNodes.forEach(child => visit(child, next)); children.push(...runs.splice(before)); if (href.startsWith('#')) { const anchor = href.slice(1); required(anchors.has(anchor), `DOCX local anchor does not exist: ${href}`); runs.push(new InternalHyperlink({ anchor, children })); } else runs.push(new ExternalHyperlink({ link: href, children })); return; }
     if (node.tagName === 'SPAN' && node.dataset.note) { required(/^\d+$/.test(node.dataset.note), 'Footnote IDs must be numeric for DOCX.'); runs.push(new FootnoteReferenceRun(Number(node.dataset.note))); return; }
+    if (node.tagName === 'SPAN' && node.dataset.status) { next.bold = true; next.color = officeColor(`status-${node.dataset.status}`); runs.push(new TextRun({ text: `${statusMarks[node.dataset.status]} `, font, bold: true, color: next.color })); }
     node.childNodes.forEach(child => visit(child, next));
   }
   doc.body.childNodes.forEach(node => visit(node, initial)); return runs.length ? runs : [new TextRun({ text: '', font })];
@@ -189,7 +194,7 @@ function docxParagraph(block, font, legal, anchors) {
   return new Paragraph({ children: inlineRuns(blockHtml(block), font, anchors), spacing: { after: block.type === 'lead' ? 180 : 100 }, indent: legal && block.type === 'paragraph' ? { firstLine: 360 } : undefined });
 }
 function docxTable(headers, rows, font, anchors) {
-  const border = { style: BorderStyle.SINGLE, size: 4, color: BRAND.line };
+  const border = { style: BorderStyle.SINGLE, size: 4, color: BRAND.hairline };
   const cell = (value, bold = false) => new TableCell({ children: [new Paragraph({ children: inlineRuns(value, font, anchors, { bold }) })], borders: { top: border, bottom: border, left: border, right: border } });
   return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [new TableRow({ tableHeader: true, children: headers.map(h => cell(h, true)) }), ...rows.map(row => new TableRow({ children: row.map(value => cell(value)) }))] });
 }
@@ -254,22 +259,22 @@ async function renderDocx(input, out) {
     for (const source of doc.sources) {
       required(source && typeof source === 'object' && typeof source.title === 'string', 'Every source needs a title.');
       const sourceRuns = [new TextRun({ text: source.title, bold: true, font })];
-      if (source.item) sourceRuns.push(new TextRun({ text: ` — ${source.item}`, font }));
-      if (source.url) sourceRuns.push(new TextRun({ text: ' ' }), new ExternalHyperlink({ link: safeUrl(source.url, 'Source URL'), children: [new TextRun({ text: source.label || source.url, font, color: '0563C1', underline: {} })] }));
+      if (source.item) sourceRuns.push(new TextRun({ text: `, ${source.item}`, font }));
+      if (source.url) sourceRuns.push(new TextRun({ text: ' ' }), new ExternalHyperlink({ link: safeUrl(source.url, 'Source URL'), children: [new TextRun({ text: source.label || source.url, font, color: BRAND.ink, underline: {} })] }));
       children.push(new Paragraph({ children: sourceRuns, spacing: { after: 90 } }));
       if (source.description) children.push(new Paragraph({ children: inlineRuns(source.description, font, anchors), indent: { left: 360 }, spacing: { after: 90 } }));
     }
   }
   if (doc.metadata.smallPrint) children.push(new Paragraph({ text: doc.metadata.smallPrint, spacing: { before: 160 } }));
   const footnotes = Object.fromEntries(Object.entries(doc.footnotes).map(([id, html]) => [id, { children: [new Paragraph({ children: inlineRuns(html, font, anchors) })] }]));
-  const file = new Document({ creator: doc.metadata.author || '', title: doc.metadata.title, description: `Editable ${doc.intent.family} document`, footnotes, styles: { default: { document: { run: { font, size: profile.bodySize, color: BRAND.ink }, paragraph: { spacing: { line: profile.line } } }, heading1: { run: { font: profile.displayFont, size: profile.heading1, bold: true, color: BRAND.ink } }, heading2: { run: { font: profile.displayFont, size: profile.heading2, bold: true, color: BRAND.ink } }, heading3: { run: { font: profile.displayFont, size: profile.heading3, bold: true, color: BRAND.ink } }, title: { run: { font: profile.displayFont, size: profile.titleSize, bold: false, color: BRAND.ink } }, Code: { run: { font: 'Fragment Mono', size: 18, color: BRAND.ink } } } }, sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: profile.margin } }, footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Page ', font, color: BRAND.muted }), new TextRun({ children: [PageNumber.CURRENT], font, color: BRAND.muted })] })] }) }, children }] });
+  const file = new Document({ creator: doc.metadata.author || '', title: doc.metadata.title, description: `Editable ${doc.intent.family} document`, footnotes, styles: { default: { document: { run: { font, size: profile.bodySize, color: BRAND.ink }, paragraph: { spacing: { line: profile.line, lineRule: LineRuleType.AUTO } } }, heading1: { run: { font: profile.displayFont, size: profile.heading1, bold: true, color: BRAND.ink } }, heading2: { run: { font: profile.displayFont, size: profile.heading2, bold: true, color: BRAND.ink } }, heading3: { run: { font: profile.displayFont, size: profile.heading3, bold: true, color: BRAND.ink } }, title: { run: { font: profile.displayFont, size: profile.titleSize, bold: false, color: BRAND.ink } }, hyperlink: { run: { color: BRAND.ink, underline: {} } }, Code: { run: { font: MONO_FONT, size: 18, color: BRAND.ink } } } }, sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: profile.margin } }, footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Page ', font, color: BRAND.muted }), new TextRun({ children: [PageNumber.CURRENT], font, color: BRAND.muted })] })] }) }, children }] });
   await fs.mkdir(path.dirname(out), { recursive: true }); await fs.writeFile(out, await Packer.toBuffer(file));
-  const fontLimit = 'Office does not embed the declared Crimson Pro, Inter, or Fragment Mono font files; recipients need those fonts for exact typography.';
+  const fontLimit = 'Office does not embed the declared Crimson Pro, Allo, or Fragment Mono font files; recipients need those fonts for exact typography.';
   return { artifact: out, verified: ['OOXML package written', 'editable Word paragraphs/tables/styles'], limitations: [fontLimit, 'Table of contents fields update when opened in a compatible editor.'] };
 }
 
 function pptText(slide, value, options) { slide.addText(value, { fontFace: BASE_FONT, color: BRAND.ink, margin: 0, breakLine: false, ...options }); }
-function footer(slide, number) { pptText(slide, `RōVN  |  ${number}`, { x: 0.5, y: 7.08, w: 12.3, h: 0.18, fontSize: 7, color: BRAND.muted, align: 'right' }); }
+function footer(slide, number) { pptText(slide, `Rōvn  |  ${number}`, { x: 0.5, y: 7.08, w: 12.3, h: 0.18, fontSize: 7, color: BRAND.muted, align: 'right' }); }
 const PPT_BOXES = {
   title: { title: { x: 0.7, y: 1.16, w: 11.4, h: 0.68, font: EDITORIAL_FONT, size: 35, bold: false }, subtitle: { x: 0.7, y: 2.0, w: 10.8, h: 0.3, font: BASE_FONT, size: 13 }, body: { x: 0.7, y: 3.02, w: 7.6, h: 1.6, font: BASE_FONT, size: 18 } },
   section: { title: { x: 0.7, y: 2.22, w: 10.8, h: 0.7, font: EDITORIAL_FONT, size: 36, bold: false }, subtitle: { x: 0.7, y: 3.08, w: 9.8, h: 0.3, font: BASE_FONT, size: 13 }, body: { x: 0.7, y: 3.82, w: 7.4, h: 1.45, font: BASE_FONT, size: 18 } },
@@ -283,14 +288,14 @@ function pptLayout(layout) { return layout === 'title' ? PPT_BOXES.title : layou
 function boxPoints(box) { return { width: box.w * 72, height: box.h * 72 }; }
 async function preflightPresentation(deck) {
   const root = path.dirname(fileURLToPath(import.meta.url));
-  const [inter, crimson] = await Promise.all([
-    fs.readFile(path.join(root, '..', 'assets', 'fonts', 'inter', 'InterVariable.woff2')),
+  const [allo, crimson] = await Promise.all([
+    fs.readFile(path.join(root, '..', 'assets', 'fonts', 'allo', 'AlloVariableFriendly.woff2')),
     fs.readFile(path.join(root, '..', 'assets', 'fonts', 'Crimson_Pro', 'CrimsonPro-VariableFont_wght.ttf')),
   ]);
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
-    await page.setContent(`<style>@font-face{font-family:'${BASE_FONT}';src:url(data:font/woff2;base64,${inter.toString('base64')}) format('woff2');font-weight:100 900}@font-face{font-family:'${EDITORIAL_FONT}';src:url(data:font/ttf;base64,${crimson.toString('base64')}) format('truetype');font-weight:200 900}</style>`);
+    await page.setContent(`<style>@font-face{font-family:'${BASE_FONT}';src:url(data:font/woff2;base64,${allo.toString('base64')}) format('woff2');font-weight:100 900}@font-face{font-family:'${EDITORIAL_FONT}';src:url(data:font/ttf;base64,${crimson.toString('base64')}) format('truetype');font-weight:200 900}</style>`);
     await page.evaluate(async fonts => { await Promise.all(fonts.map(font => document.fonts.load(font))); await document.fonts.ready; for (const font of fonts) if (!document.fonts.check(font)) throw new Error(`Presentation preflight could not load ${font}.`); }, [`400 16px "${BASE_FONT}"`, `700 16px "${BASE_FONT}"`, `400 16px "${EDITORIAL_FONT}"`]);
     const jobs = [];
     const add = (slide, label, value, box, { paragraphGap = 0 } = {}) => { if (value == null) return; jobs.push({ slide, label, value: Array.isArray(value) ? value : [value], width: boxPoints(box).width, height: boxPoints(box).height, font: box.font, size: box.size, bold: Boolean(box.bold), paragraphGap }); };
@@ -341,30 +346,30 @@ async function preflightPresentation(deck) {
 }
 async function renderPptx(input, out) {
   const deck = validatePresentation(input); const tableHeights = await preflightPresentation(deck); const pptx = new pptxgen(); pptx.layout = 'LAYOUT_WIDE'; pptx.author = deck.metadata.author || 'Rōvn'; pptx.subject = deck.metadata.title; pptx.title = deck.metadata.title; pptx.company = 'Rōvn'; pptx.lang = 'en-US'; pptx.theme = { headFontFace: EDITORIAL_FONT, bodyFontFace: BASE_FONT, lang: 'en-US' };
-  deck.slides.forEach((spec, index) => { const slide = pptx.addSlide(); const layout = pptLayout(spec.layout); slide.background = { color: 'FFFFFF' };
+  deck.slides.forEach((spec, index) => { const slide = pptx.addSlide(); const layout = pptLayout(spec.layout); slide.background = { color: BRAND.surface };
     slide.addImage({ path: BRAND_LOCKUP_PATH, x: 0.7, y: spec.layout === 'section' ? 1.54 : 0.42, w: 1.37, h: 0.342 });
     if (spec.layout === 'section') { slide.addShape(pptx.ShapeType.line, { x: 0.7, y: 1.99, w: 1.36, h: 0, line: { color: BRAND.ink, width: 1.1 } }); slide.addShape(pptx.ShapeType.line, { x: 1.76, y: 1.99, w: 0.3, h: 0, line: { color: BRAND.amber, width: 1.1 } }); }
     else slide.addShape(pptx.ShapeType.line, { x: 2.28, y: 0.59, w: 0.3, h: 0, line: { color: BRAND.amber, width: 1.1 } });
     pptText(slide, spec.title, { ...layout.title, fontFace: layout.title.font, fontSize: layout.title.size, bold: layout.title.bold, color: BRAND.ink, breakLine: false }); if (spec.subtitle) pptText(slide, spec.subtitle, { ...layout.subtitle, fontSize: layout.subtitle.size, color: BRAND.muted });
     if (spec.layout === 'title' || spec.layout === 'section') { if (spec.body) pptText(slide, spec.body, { ...layout.body, fontSize: layout.body.size, color: BRAND.ink, breakLine: false }); }
-    if (spec.layout === 'two-column') { slide.addShape(pptx.ShapeType.line, { x: 6.5, y: 2.12, w: 0, h: 3.72, line: { color: BRAND.line, width: 0.75 } }); for (const [col, x] of [[spec.left, 0.7], [spec.right, 6.82]]) { pptText(slide, col.heading, { ...PPT_BOXES.columnHeading, x, fontSize: PPT_BOXES.columnHeading.size, bold: true }); slide.addShape(pptx.ShapeType.line, { x, y: 2.7, w: 5.0, h: 0, line: { color: BRAND.line, width: 0.75 } }); slide.addText(col.items.map(item => ({ text: item, options: { bullet: { indent: 16 }, hanging: 3, breakLine: true } })), { ...PPT_BOXES.columnItems, x, fontFace: BASE_FONT, color: BRAND.ink, fontSize: PPT_BOXES.columnItems.size, breakLine: false, paraSpaceAfterPt: 9, margin: 0 }); } }
-    if (spec.layout === 'data-table') { slide.addShape(pptx.ShapeType.line, { x: PPT_BOXES.table.x, y: 2.46, w: PPT_BOXES.table.w, h: 0, line: { color: BRAND.line, width: 1 } }); slide.addTable([spec.table.headers.map(text => ({ text, options: { bold: true, color: BRAND.ink } })), ...spec.table.rows], { ...PPT_BOXES.table, border: { type: 'solid', color: BRAND.line, pt: 0.75 }, color: BRAND.ink, fontFace: BASE_FONT, fontSize: PPT_BOXES.table.size, margin: PPT_BOXES.table.margin, autoFit: false, rowH: tableHeights.get(index + 1), bold: false, paraSpaceAfterPt: 0, valign: 'middle' }); }
+    if (spec.layout === 'two-column') { slide.addShape(pptx.ShapeType.line, { x: 6.5, y: 2.12, w: 0, h: 3.72, line: { color: BRAND.hairline, width: 0.75 } }); for (const [col, x] of [[spec.left, 0.7], [spec.right, 6.82]]) { pptText(slide, col.heading, { ...PPT_BOXES.columnHeading, x, fontSize: PPT_BOXES.columnHeading.size, bold: true }); slide.addShape(pptx.ShapeType.line, { x, y: 2.7, w: 5.0, h: 0, line: { color: BRAND.hairline, width: 0.75 } }); slide.addText(col.items.map(item => ({ text: item, options: { bullet: { indent: 16 }, hanging: 3, breakLine: true } })), { ...PPT_BOXES.columnItems, x, fontFace: BASE_FONT, color: BRAND.ink, fontSize: PPT_BOXES.columnItems.size, breakLine: false, paraSpaceAfterPt: 9, margin: 0 }); } }
+    if (spec.layout === 'data-table') { slide.addShape(pptx.ShapeType.line, { x: PPT_BOXES.table.x, y: 2.46, w: PPT_BOXES.table.w, h: 0, line: { color: BRAND.hairline, width: 1 } }); slide.addTable([spec.table.headers.map(text => ({ text, options: { bold: true, color: BRAND.ink } })), ...spec.table.rows], { ...PPT_BOXES.table, border: { type: 'solid', color: BRAND.hairline, pt: 0.75 }, color: BRAND.ink, fontFace: BASE_FONT, fontSize: PPT_BOXES.table.size, margin: PPT_BOXES.table.margin, autoFit: false, rowH: tableHeights.get(index + 1), bold: false, paraSpaceAfterPt: 0, valign: 'middle' }); }
     if (spec.layout === 'closing') { pptText(slide, spec.contact, { ...PPT_BOXES.closing, fontSize: PPT_BOXES.closing.size, color: BRAND.ink }); }
     if (spec.notes) slide.addNotes(spec.notes); footer(slide, index + 1);
   }); await fs.mkdir(path.dirname(out), { recursive: true }); await pptx.writeFile({ fileName: out, compression: true });
-  return { artifact: out, verified: ['OOXML presentation package written', 'editable PowerPoint text, tables, and shapes'], limitations: ['Office does not embed the declared Crimson Pro or Inter font files; recipients need them for exact typography.', 'PPTX uses fixed layout boxes and rejects unknown layouts; content must be edited when it exceeds its declared layout.'] };
+  return { artifact: out, verified: ['OOXML presentation package written', 'editable PowerPoint text, tables, and shapes'], limitations: ['Office does not embed the declared Crimson Pro or Allo font files; recipients need them for exact typography.', 'PPTX uses fixed layout boxes and rejects unknown layouts; content must be edited when it exceeds its declared layout.'] };
 }
 
 function columnFormat(type) { return ({ currency: '$#,##0.00;[Red]-$#,##0.00', percent: '0.0%', date: 'yyyy-mm-dd', number: '#,##0.00' })[type]; }
 async function renderXlsx(input, out) {
   const bookModel = validateWorkbook(input); const workbook = new ExcelJS.Workbook(); workbook.creator = bookModel.metadata.author || 'Rōvn'; workbook.created = new Date(); workbook.properties.title = bookModel.metadata.title;
-  for (const spec of bookModel.sheets) { const sheet = workbook.addWorksheet(spec.name, { properties: { tabColor: { argb: `FF${BRAND.amber}` } }, views: [{ state: 'frozen', ySplit: 1 }] }); sheet.columns = spec.columns.map(column => ({ header: column.header, key: column.key, width: column.width || Math.min(48, Math.max(12, column.header.length + 4)) })); const header = sheet.getRow(1); header.font = { name: BASE_FONT, bold: true, color: { argb: `FF${BRAND.ink}` } }; header.border = { bottom: { style: 'medium', color: { argb: `FF${BRAND.line}` } } }; header.alignment = { vertical: 'middle', wrapText: true }; header.height = 26;
+  for (const spec of bookModel.sheets) { const sheet = workbook.addWorksheet(spec.name, { properties: { tabColor: { argb: `FF${BRAND.amber}` } }, views: [{ state: 'frozen', ySplit: 1 }] }); sheet.columns = spec.columns.map(column => ({ header: column.header, key: column.key, width: column.width || Math.min(48, Math.max(12, column.header.length + 4)) })); const header = sheet.getRow(1); header.font = { name: BASE_FONT, bold: true, color: { argb: `FF${BRAND.ink}` } }; header.border = { bottom: { style: 'medium', color: { argb: `FF${BRAND.hairline}` } } }; header.alignment = { vertical: 'middle', wrapText: true }; header.height = 26;
     spec.rows.forEach(row => { const record = {}; for (const column of spec.columns) { const value = row[column.key]; record[column.key] = column.type === 'formula' ? { formula: value.formula, result: value.result } : column.type === 'date' && typeof value === 'string' ? new Date(value) : value; } sheet.addRow(record); });
     for (const column of spec.columns) { const cells = sheet.getColumn(column.key); cells.font = { name: BASE_FONT, size: 10 }; cells.alignment = { vertical: 'top', wrapText: column.type === 'text' }; const fmt = columnFormat(column.type); if (fmt) cells.numFmt = fmt; }
-    header.font = { name: BASE_FONT, bold: true, color: { argb: `FF${BRAND.ink}` } }; header.border = { bottom: { style: 'medium', color: { argb: `FF${BRAND.line}` } } }; header.alignment = { vertical: 'middle', wrapText: true };
+    header.font = { name: BASE_FONT, bold: true, color: { argb: `FF${BRAND.ink}` } }; header.border = { bottom: { style: 'medium', color: { argb: `FF${BRAND.hairline}` } } }; header.alignment = { vertical: 'middle', wrapText: true };
     sheet.autoFilter = { from: 'A1', to: { row: Math.max(1, sheet.rowCount), column: spec.columns.length } }; sheet.pageSetup = { orientation: spec.orientation || 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } };
   } await fs.mkdir(path.dirname(out), { recursive: true }); await workbook.xlsx.writeFile(out);
-  return { artifact: out, verified: ['OOXML workbook package written', 'editable worksheets, typed values, and formulas with supplied cached results'], limitations: ['ExcelJS does not calculate formulas. Formula result values are supplied caches; open in Excel/LibreOffice to recalculate.', 'Office does not embed the declared Inter font files; recipients need it for exact typography.'] };
+  return { artifact: out, verified: ['OOXML workbook package written', 'editable worksheets, typed values, and formulas with supplied cached results'], limitations: ['ExcelJS does not calculate formulas. Formula result values are supplied caches; open in Excel/LibreOffice to recalculate.', 'Office does not embed the declared Allo font files; recipients need it for exact typography.'] };
 }
 
 export async function renderOffice(doc, { out, format } = {}) {
