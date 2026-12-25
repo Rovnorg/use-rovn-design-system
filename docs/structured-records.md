@@ -106,6 +106,10 @@ a reason, or `missing` with a next step and an owner. Missing and not applicable
 differently. The dispute window carries its own basis and citation: no number of days
 is assumed. START cannot be `yes` while a step is missing or out of order.
 
+The record does not check whether a decline rests on the report, and it does not hold the
+final adverse action notice that 15 U.S.C. 1681m(a) requires after one. Keep that notice
+with the hiring file.
+
 **Occupational health is one field.** `{ "occ_health_cleared": true }` prints Cleared
 and `false` prints Pending. Any other health field is an error. `true` needs a recorded
 conditional offer.
@@ -159,8 +163,8 @@ it.
 `https://verify.rovn.to/v1/public/receipts/` followed by `bundleSha256`.
 `receiptLink.status` says what is known about the address:
 
-- `synthetic`: the page keeps the label and says that the address holds no live record
-  and will not run a check.
+- `synthetic`: the label reads "Receipt address" and the page says that the address holds
+  no live record and will not run a check.
 - `not_confirmed`: nobody confirmed the address was live. The page says so.
 - `service_answered`: needs `checkedAt`, before the signature, the time someone saw the
   service answer. It does not say that this record opened, because the address exists
@@ -168,9 +172,9 @@ it.
 - `rerun_seen`: needs `checkedAt`, before the signature, the time someone saw the service
   repeat the source checks of an earlier receipt.
 
-In a real record the label "One click re-run for the medical staff office" prints only
-with `rerun_seen`. With the other two it reads "Receipt address". This repository does
-not run that service, and the address was not opened while these templates were made.
+The label "One click re-run for the medical staff office" prints only with `rerun_seen`.
+With every other status it reads "Receipt address". This repository does not run that
+service, and the address was not opened while these templates were made.
 
 ## Executive brief
 

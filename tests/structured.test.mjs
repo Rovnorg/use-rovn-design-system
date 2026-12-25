@@ -6,7 +6,7 @@ import { bareNumber, calculated } from '../src/structured/revalidation-brief.mjs
 import { holdUps } from '../src/structured/hire-audit.mjs';
 import { copyWarnings } from '../src/structured/text-rules.mjs';
 import { renderStructuredHtml } from '../src/structured/index.mjs';
-import { briefs, changed, example, hireAudits } from './structured-inputs.mjs';
+import { briefs, changed, example, hireAudits, signed } from './structured-inputs.mjs';
 
 const audit = await example('hire-audit-physician'); const nurse = await example('hire-audit-nurse'); const brief = await example('revalidation-brief');
 const refuses = (document, edit, reason) => assert.throws(() => validateStructured(changed(document, edit)), reason, String(edit));
@@ -216,6 +216,30 @@ test('Start stays closed while a background step is skipped, out of order or sti
     [copy => { copy.background.conditionalOffer = skip; }, /occ_health_cleared is true, which needs a recorded conditional offer/],
   ]);
   assert.ok(validateStructured(changed(audit, copy => { notice(copy); window(copy, '2026-12-13T17:00:00-07:00'); })), 'a window that has closed holds nothing up');
+});
+
+test('a step out of order holds the report or the adverse action, and never asks to correct the record', async () => {
+  const at = time => ({ status: 'recorded', at: time, note: 'Recorded.' });
+  const window = (opensAt, closesAt) => copy => {
+    copy.background.preAdverseNotice = at('2026-12-16T09:00:00-07:00'); copy.answers.start.waitingOn.push('disputeWindow');
+    copy.background.disputeWindow = { status: 'recorded', opensAt, closesAt, basis: 'Example policy HR-9 sets this window.', citation: { type: 'organization_policy', text: 'Example policy HR-9', url: 'https://example.com/hr-9' } };
+  };
+  // Every open item marked out of order: what is late, and what the reader is told to do.
+  const rows = async edit => {
+    const { html } = await renderStructuredHtml(signed(changed(nurse, edit))); const text = cell => cell.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    assert.doesNotMatch(html, /correct the record/);
+    return [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map(([, row]) => Object.fromEntries([...row.matchAll(/data-label="([^"]*)"><div>([\s\S]*?)<\/div>/g)].map(([, head, cell]) => [head, text(cell)]))).filter(row => /Out of order/.test(row.State)).map(row => [row.Item, row['Next step'], row['Holds up']]);
+  };
+  const report = 'Do not order or use a report until counsel or Human Resources decides whether a new authorization and a new report are needed. No owner named';
+  const notice = 'Take no adverse action until counsel or Human Resources decides whether a new notice and window are needed. No owner named';
+  // An authorization signed after the report was ordered does not cure that report.
+  assert.deepEqual(await rows(copy => { copy.background.authorization = at('2026-12-16T09:00:00-07:00'); }), [['Written authorization Written authorization is recorded after the report was ordered.', report, 'Start']]);
+  assert.deepEqual(await rows(copy => { copy.background.disclosure = at('2026-12-16T08:00:00-07:00'); copy.background.authorization = at('2026-12-16T09:00:00-07:00'); copy.answers.start.waitingOn.push('disclosure'); }), [
+    ['Written disclosure Written disclosure is recorded after the report was ordered.', report, 'Start'],
+    ['Written authorization Written authorization is recorded after the report was ordered.', report, 'Start'],
+  ]);
+  assert.deepEqual(await rows(window('2026-12-15T09:00:00-07:00', '2026-12-16T17:00:00-07:00')), [['Dispute window The dispute window opens before the pre-adverse action notice.', notice, 'Start']]);
+  assert.deepEqual(await rows(window('2026-12-16T12:00:00-07:00', '2026-12-16T10:00:00-07:00')), [['Dispute window The dispute window closes before it opens.', notice, 'Start']]);
 });
 
 test('what holds an answer up comes from the facts and steps, and yes needs every one of them settled', async () => {

@@ -57,6 +57,14 @@ function orderFindings(background) {
   if (background.disputeWindow.status === 'recorded' && instant(background.disputeWindow.closesAt) <= instant(background.disputeWindow.opensAt)) late.push({ name: 'disputeWindow', text: 'The dispute window closes before it opens.' });
   return late;
 }
+/* What to do about a step out of order. Paperwork does not cure it, so the advice is
+ * about the report or the notice and never about correcting the record. */
+const holdReport = 'Do not order or use a report until counsel or Human Resources decides whether a new authorization and a new report are needed.';
+const orderAdvice = {
+  disclosure: holdReport,
+  authorization: holdReport,
+  disputeWindow: 'Take no adverse action until counsel or Human Resources decides whether a new notice and window are needed.',
+};
 const missingSteps = background => Object.keys(events).filter(name => background[name].status === 'missing');
 const windowOpen = ({ disputeWindow }, asOf) => disputeWindow.status === 'recorded' && instant(disputeWindow.closesAt) > asOf.at;
 
@@ -191,7 +199,7 @@ function openItems(document, holds) {
   const rows = [
     ...facts.filter(fact => fact.next).map(fact => ({ id: fact.id, code: fact.id, item: fact.fact, why: fact.finding, state: fact.outcome === 'adverse' ? ['blocked', 'Adverse'] : states[fact.evidence] ?? ['waiting', 'Follow up'], ...fact.next })),
     ...missingSteps(background).map(name => ({ id: name, item: events[name][0], why: 'No time is recorded.', state: ['attention', 'Missing'], ...background[name].next })),
-    ...late.map(({ name, text }) => ({ id: name, item: events[name][0], why: text, state: ['blocked', 'Out of order'], action: 'Decide with Human Resources how to correct the record.', owner: null, due: null })),
+    ...late.map(({ name, text }) => ({ id: name, item: events[name][0], why: text, state: ['blocked', 'Out of order'], action: orderAdvice[name], owner: null, due: null })),
     ...(windowOpen(background, asOf) ? [{ id: 'disputeWindow', item: 'Dispute window', why: '', state: ['waiting', 'Open'], action: 'Take no adverse action before the window closes.', owner: null, due: background.disputeWindow.closesAt.slice(0, 10) }] : []),
     ...(document.occupationalHealth.occ_health_cleared ? [] : [{ id: health, item: 'Occupational health clearance', why: '', state: ['waiting', 'Pending'], action: 'Wait for the occupational health office to report clearance. Ask for no detail.', owner: 'Occupational health office', due: null }]),
     ...Object.entries(compacts).flatMap(([name, compact]) => compact.status === 'applies' ? compact.steps.filter(step => step.fact == null).map(step => ({ id: null, item: `${compactNames[name][1]} step`, why: '', state: ['waiting', 'To do'], action: step.step, owner: step.owner, due: step.due })) : []),
@@ -276,7 +284,7 @@ export function render(document, { trustedKeys }) {
 
   const address = receiptAddress(receipt); const signed = when(receipt.signedAt, asOf.timeZone); const seen = document.receiptLink.checkedAt ? Object.values(when(document.receiptLink.checkedAt, asOf.timeZone)).join(', ') : ''; const host = new URL(address).host;
   const [heading, liveness] = {
-    synthetic: ['One click re-run for the medical staff office', 'Synthetic sample: this address holds no live record and will not run a check.'],
+    synthetic: ['Receipt address', 'Synthetic sample: this address holds no live record and will not run a check.'],
     not_confirmed: ['Receipt address', 'This address was not confirmed to be live when this document was made.'],
     service_answered: ['Receipt address', `The receipt service answered at ${host} on ${seen}, before this receipt was signed. That does not show that it holds this receipt or can repeat a check.`],
     rerun_seen: ['One click re-run for the medical staff office', `The service at ${host} was seen to repeat the checks of an earlier receipt on ${seen}. This receipt was not signed yet.`],

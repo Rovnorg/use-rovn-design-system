@@ -333,7 +333,7 @@
     "authorization": {
       "status": "missing",
       "next": {
-        "action": "Find the signed authorization and its time, or hold the report and obtain a new one.",
+        "action": "Find the signed authorization and its time. If there is none, do not use this report. Get a written authorization first, then order a new report.",
         "owner": "Casey Placeholder, Human Resources",
         "due": "2026-12-18"
       }
@@ -386,8 +386,8 @@
     "algorithm": "Ed25519",
     "keyId": "SYNTHETIC-TEST-KEY-1:1ee2fb4134cee952",
     "signedAt": "2026-12-17T17:55:00Z",
-    "payloadSha256": "fa972a276dc193ab9b51acfb013530f600d7e8622112f2657b61d781411e50a0",
-    "bundleSha256": "916b89e6b42be2314129b748e9637ff599822a305a2dde0f2c16705b6cf0aaa3",
-    "signature": "is65tw2EuHRSlih-wK150zOpkLQJPRs0HJgK2BnBmC98LXWnVd6z-9yVdna3mMdOqDDsqGd0ct9ZknfekgdJDg"
+    "payloadSha256": "a31e7086f7cbe975e6891443d9f907b205b173d6a129c366ca32b5761fbfe3df",
+    "bundleSha256": "0da626fe33975779c7d09c992f3fb671438c50e46f384499cc478ef6f6e4058a",
+    "signature": "yQROQCnhXMf9JSZtUVNHLD2Jvnkpl_otjw2zpnKsVjfCc_1XfilMD3XTtn_rkqYxitMMEa1m_-VmVBsToUtRDQ"
   }
 }

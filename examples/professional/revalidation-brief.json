@@ -68,7 +68,7 @@
     },
     {
       "figure": "clock.controllable",
-      "text": "of {{clock.total}} on the open applications were spent waiting on us. Outside parties held the work for {{clock.hold}}, with a receipt for each hold."
+      "text": "of {{clock.total}}, added up across open applications that ran at the same time, were spent waiting on us. Outside parties held the work for {{clock.hold}}, with a receipt for each hold."
     }
   ],
   "exposures": [

@@ -8,9 +8,9 @@ Same machine and versions as the entry below.
 
 ### Results
 
-- `npm test` after a clean `npm ci`: 101 of 101 passed, none skipped. The suite had 46
-  tests before the structured records. The 55 new ones are in `tests/receipt.test.mjs`
-  (9), `tests/structured.test.mjs` (20), `tests/structured-print.test.mjs` (21) and
+- `npm test`: 102 of 102 passed, none skipped. The suite had 46 tests before the
+  structured records. The 56 new ones are in `tests/receipt.test.mjs` (9),
+  `tests/structured.test.mjs` (21), `tests/structured-print.test.mjs` (21) and
   `tests/routes.test.mjs` (5).
 - Samples: physician audit 7 pages, nurse audit 6, executive brief 7. All 20 pages were
   looked at in colour and three of them in grey. A test renders them again and compares
@@ -43,6 +43,12 @@ Same machine and versions as the entry below.
   and was caught once it was planted in the logo file. Two were real gaps in the tests: a
   work restriction in the health words, and control characters in an error message. Both
   tests were extended, the error messages were hardened, and all 20 are now caught.
+- A later review changed four things: the label beside the QR code in a synthetic record,
+  the advice for a background check step that is out of order, the next step in the nurse
+  sample, and the note that the days of overlapping applications are added together. The
+  nurse example was signed again, the samples were rebuilt with the same page counts, and
+  all 20 pages were looked at again in colour. The new test for the advice failed on each
+  of three planted faults.
 - The explicit `report-v1` render of `examples/sample.md` is still byte-identical HTML.
 - `npm audit` reports 13 advisories in existing dependencies (11 high, 2 moderate). The
   count was 13 before the three new packages. None was fixed here.

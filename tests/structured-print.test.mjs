@@ -126,7 +126,7 @@ test('the QR code on the printed page decodes to the printed address, which is a
     assert.match(printed, /^https:\/\/verify\.rovn\.to\/v1\/public\/receipts\/[0-9a-f]{64}$/); assert.equal(printed, result.receipt.address);
     for (const dpi of [100, 150, 300]) assert.equal(decodeQr(await greyPage(out, number, dpi)), printed, `${name} at ${dpi} dpi`);
     const { stdout } = await run('pdfinfo', ['-url', out]); assert.ok(stdout.split('\n').filter(line => line.trim().endsWith(printed)).length >= 2, `${name} code and text are links`);
-    assert.match(pageText(pages[number - 1]), /One click re-run for the medical staff office/); assert.match(pageText(pages[number - 1]), /this address holds no live record and will not run a check/);
+    assert.match(pageText(pages[number - 1]), /Receipt address/); assert.doesNotMatch(pageText(pages[number - 1]), /re-run/i); assert.match(pageText(pages[number - 1]), /this address holds no live record and will not run a check/);
   });
 });
 
