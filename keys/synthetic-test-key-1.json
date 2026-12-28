@@ -1,0 +1,6 @@
+{
+  "keyId": "SYNTHETIC-TEST-KEY-1:1ee2fb4134cee952",
+  "algorithm": "Ed25519",
+  "publicKey": "Fxy_CquJ_FbfIuMv_fhLtBeyvrJ2PJHqONPJq3vXuTQ",
+  "warning": "SYNTHETIC TEST KEY. Anyone can rebuild the private half from the public phrase in src/receipt.mjs. A receipt signed with it proves nothing about a real person or organization."
+}

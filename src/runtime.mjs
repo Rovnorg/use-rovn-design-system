@@ -3,6 +3,9 @@ import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** A file or folder beside the PDF: `report.pdf` and `.html` give `report.html`. The
+ * extension may be in any case, so REPORT.PDF is never overwritten by its own HTML. */
+export const besidePdf = (pdf, ending) => pdf.replace(/\.pdf$/i, '') + ending;
 const mime = { '.gif': 'image/gif', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 export async function dataUrl(filename) {
   return `data:${mime[path.extname(filename).toLowerCase()] || 'application/octet-stream'};base64,${(await fs.readFile(filename)).toString('base64')}`;

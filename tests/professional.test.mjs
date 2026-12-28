@@ -82,12 +82,31 @@ test('proposal export preserves callout and numbered card content including note
     const result = await renderProfessional(document, { out });
     assert.deepEqual(result.issues, []);
     assert.equal(result.pageCount, 1);
-    const sourceFiles = ['src/professional-browser.mjs', 'src/professional-model.mjs', 'src/professional.css', 'src/professional-render.mjs', 'src/runtime.mjs', 'assets/brand/rovn-lockup.svg', 'assets/fonts/inter/InterVariable.woff2', 'assets/fonts/inter/InterVariable-Italic.woff2', 'assets/fonts/Crimson_Pro/CrimsonPro-VariableFont_wght.ttf', 'assets/fonts/Crimson_Pro/CrimsonPro-Italic-VariableFont_wght.ttf', 'assets/fonts/fragment-mono/FragmentMono-Regular.woff2', 'src/proposal.css'];
+    const sourceFiles = ['src/professional-browser.mjs', 'src/professional-model.mjs', 'src/tokens.css', 'src/professional.css', 'src/professional-render.mjs', 'src/runtime.mjs', 'src/fonts.mjs', 'src/status.mjs', 'assets/brand/rovn-lockup.svg', 'assets/fonts/allo/AlloVariableFriendly.woff2', 'assets/fonts/allo/Allo-Oblique.woff2', 'assets/fonts/allo/Allo-MediumOblique.woff2', 'assets/fonts/allo/Allo-SemiBoldOblique.woff2', 'assets/fonts/allo/Allo-BoldOblique.woff2', 'assets/fonts/Crimson_Pro/CrimsonPro-VariableFont_wght.ttf', 'assets/fonts/Crimson_Pro/CrimsonPro-Italic-VariableFont_wght.ttf', 'assets/fonts/fragment-mono/FragmentMono-Regular.woff2', 'assets/fonts/fragment-mono/FragmentMono-Italic.woff2', 'src/proposal.css'];
     const sourceBytes = await Promise.all(sourceFiles.map(file => fs.readFile(new URL(`../${file}`, import.meta.url))));
     assert.equal(result.professionalRendererHash, createHash('sha256').update(Buffer.concat(sourceBytes)).digest('hex'), 'provenance covers renderer, proposal CSS, exact logo and embedded font bytes');
     const html = await fs.readFile(out.replace('.pdf', '.html'), 'utf8');
     for (const phrase of ['Explicit assumptions', 'A supplied limitation with a unique sentence.', 'Callout source note survives.', 'First outcome', 'Second outcome', 'Card source note survives.']) assert.ok(html.includes(phrase), phrase);
     assert.match(html, /name="viewport"/);
     assert.equal((await fs.readFile(out)).subarray(0, 5).toString(), '%PDF-');
+  } finally { await fs.rm(directory, { recursive: true, force: true }); }
+});
+
+test('ampersands, comparisons and code generics pass the content check in rich and literal fields', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'rovn-entities-'));
+  try {
+    const literal = 'R&D <b>stays</b> literal, 3 < 5';
+    const document = validateProfessionalDocument({ schemaVersion: 2, kind: 'document', metadata: { title: 'Synthetic R&D terms' }, intent: { family: 'report' }, sections: [{ title: 'Research & development', blocks: [
+      { type: 'heading', text: literal }, { type: 'paragraph', text: 'Research & development when 3 < 5 > 1.' }, { type: 'code', text: 'const a: Array<string> = b && c;' },
+      { type: 'callout', title: literal, text: 'A & B' }, { type: 'cards', items: [{ title: literal, text: 'A & B' }, { title: 'Two', text: 'C' }] },
+      { type: 'key-values', items: [{ label: literal, value: '< 5%' }] }, { type: 'definition-list', items: [{ term: literal, definition: 'A & B' }] },
+      { type: 'clause', label: '1.', title: literal, text: 'A & B' }, { type: 'table', headers: ['A & B'], rows: [['3 &lt; 5']] },
+    ] }] });
+    const out = path.join(directory, 'entities.pdf');
+    assert.deepEqual((await renderProfessional(document, { out })).issues, []);
+    const html = await fs.readFile(out.replace('.pdf', '.html'), 'utf8');
+    assert.ok(html.includes('Array&lt;string&gt; = b &amp;&amp; c;')); assert.ok(!html.includes('<b>stays</b>'));
+    const dropped = structuredClone(document); dropped.sections[0].blocks = [{ type: 'paragraph', text: 'Body', title: 'A field paragraphs do not print' }];
+    await assert.rejects(renderProfessional(dropped, { out }), /Content changed or missing/);
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });

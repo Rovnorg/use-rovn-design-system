@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "revalidation-brief.schema.json",
+  "title": "Hospital Executive Reality and Revalidation Brief",
+  "description": "What is true, what is exposed and what needs a decision. Every number carries a basis. src/structured/revalidation-brief.mjs adds the rules a schema cannot express, including totals and numbers typed into prose.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "synthetic", "documentId", "asOf", "organization", "reader", "preparedBy", "headline", "figures", "truths", "exposures", "decisions", "enrollments", "dueDateSource", "clocks", "rules", "unknowns"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "kind": { "const": "revalidation-brief" },
+    "synthetic": { "type": "boolean" },
+    "aboutThisSample": { "$ref": "#/$defs/text", "description": "Required when synthetic is true." },
+    "documentId": { "$ref": "#/$defs/documentId" },
+    "asOf": { "$ref": "#/$defs/asOf" },
+    "organization": {
+      "type": "object", "additionalProperties": false, "required": ["name", "location"],
+      "properties": { "name": { "$ref": "#/$defs/name" }, "location": { "$ref": "#/$defs/short" } }
+    },
+    "reader": { "$ref": "#/$defs/person" },
+    "preparedBy": { "$ref": "#/$defs/person" },
+    "headline": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+    "figures": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]{0,39}$" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["label", "value", "unit", "basis"],
+        "properties": { "label": { "$ref": "#/$defs/short" }, "value": { "$ref": "#/$defs/value" }, "unit": { "$ref": "#/$defs/unit" }, "basis": { "$ref": "#/$defs/basis" } }
+      }
+    },
+    "truths": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/statement" } },
+    "exposures": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "$ref": "#/$defs/statement" } },
+    "decisions": {
+      "type": "array", "minItems": 1, "maxItems": 12,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "decision", "atStake", "why", "recommendation", "ifNotDecided", "owner", "by"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^D[0-9]{1,2}$" },
+          "decision": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "\\S" },
+          "atStake": { "type": ["string", "null"], "description": "The figure that shows what rides on the decision, or null." },
+          "why": { "$ref": "#/$defs/text" }, "recommendation": { "$ref": "#/$defs/text" }, "ifNotDecided": { "$ref": "#/$defs/text" },
+          "owner": { "$ref": "#/$defs/person" }, "by": { "$ref": "#/$defs/date" }
+        }
+      }
+    },
+    "dueDateSource": {
+      "type": "object", "additionalProperties": false, "required": ["name", "url", "edition", "readAt"],
+      "properties": { "name": { "$ref": "#/$defs/name" }, "url": { "$ref": "#/$defs/url" }, "edition": { "$ref": "#/$defs/date" }, "readAt": { "$ref": "#/$defs/dateTime" } }
+    },
+    "enrollments": {
+      "type": "array", "minItems": 1, "maxItems": 400,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "name", "kind", "npi", "due", "submission", "monthlyPayments", "owner"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^E[0-9]{1,3}$" },
+          "name": { "$ref": "#/$defs/name" }, "kind": { "$ref": "#/$defs/short" },
+          "npi": { "type": "string", "pattern": "^[12][0-9]{9}$" },
+          "due": {
+            "type": "object", "required": ["status"], "discriminator": { "propertyName": "status" },
+            "oneOf": [
+              { "additionalProperties": false, "required": ["status", "date"], "properties": { "status": { "const": "dated" }, "date": { "$ref": "#/$defs/date" } } },
+              { "additionalProperties": false, "properties": { "status": { "const": "tbd" } } },
+              { "additionalProperties": false, "properties": { "status": { "const": "blank" } } }
+            ]
+          },
+          "submission": {
+            "type": "object", "required": ["status"], "discriminator": { "propertyName": "status" },
+            "description": "submitted and approved need the receipt or notice that shows it.",
+            "oneOf": [
+              { "additionalProperties": false, "properties": { "status": { "const": "not_started" } } },
+              { "additionalProperties": false, "properties": { "status": { "const": "in_preparation" } } },
+              { "additionalProperties": false, "required": ["status", "on", "receiptId"], "properties": { "status": { "const": "submitted" }, "on": { "$ref": "#/$defs/date" }, "receiptId": { "$ref": "#/$defs/receiptId" } } },
+              { "additionalProperties": false, "required": ["status", "on", "receiptId"], "properties": { "status": { "const": "approved" }, "on": { "$ref": "#/$defs/date" }, "receiptId": { "$ref": "#/$defs/receiptId" } } }
+            ]
+          },
+          "monthlyPayments": {
+            "type": "object", "additionalProperties": false, "required": ["value", "basis"],
+            "properties": { "value": { "$ref": "#/$defs/value" }, "basis": { "$ref": "#/$defs/basis" } }
+          },
+          "owner": { "$ref": "#/$defs/owner" }
+        }
+      }
+    },
+    "clocks": {
+      "type": "array", "minItems": 1, "maxItems": 40,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "item", "startedOn", "readOn", "totalDays", "source", "segments"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^C[0-9]{1,2}$" },
+          "item": { "$ref": "#/$defs/name" },
+          "startedOn": { "$ref": "#/$defs/date" }, "readOn": { "$ref": "#/$defs/date" },
+          "totalDays": { "type": "integer", "minimum": 1 },
+          "source": { "$ref": "#/$defs/name", "description": "The record these dates were read from." },
+          "segments": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "required": ["clock"], "discriminator": { "propertyName": "clock" },
+              "oneOf": [
+                {
+                  "additionalProperties": false, "required": ["clock", "label", "owner", "from", "to"],
+                  "properties": { "clock": { "const": "controllable" }, "label": { "$ref": "#/$defs/short" }, "owner": { "$ref": "#/$defs/owner" }, "from": { "$ref": "#/$defs/date" }, "to": { "$ref": "#/$defs/date" } }
+                },
+                {
+                  "additionalProperties": false, "required": ["clock", "label", "party", "from", "to", "receipt"],
+                  "description": "Time waiting on an outside party counts as external only with the receipt that shows it.",
+                  "properties": {
+                    "clock": { "const": "external_hold" }, "label": { "$ref": "#/$defs/short" }, "party": { "$ref": "#/$defs/name" }, "from": { "$ref": "#/$defs/date" }, "to": { "$ref": "#/$defs/date" },
+                    "receipt": {
+                      "type": "object", "additionalProperties": false, "required": ["id", "what", "on"],
+                      "properties": { "id": { "$ref": "#/$defs/receiptId" }, "what": { "$ref": "#/$defs/text" }, "on": { "$ref": "#/$defs/date" } }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["rule", "citation"],
+        "properties": { "rule": { "$ref": "#/$defs/text" }, "citation": { "$ref": "#/$defs/citation" } }
+      }
+    },
+    "unknowns": { "type": "array", "items": { "$ref": "#/$defs/unknown" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 1200, "pattern": "\\S" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\p{L}" },
+    "owner": { "description": "null prints as No owner named.", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/name" }] },
+    "short": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" },
+    "documentId": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{3,31}$" },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "dateTime": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})$" },
+    "nullableDate": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/date" }] },
+    "url": { "type": "string", "pattern": "^https://[^\\s\"<>]+$", "maxLength": 600 },
+    "receiptId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]{3,63}$" },
+    "asOf": {
+      "type": "object", "additionalProperties": false, "required": ["at", "timeZone"],
+      "properties": { "at": { "$ref": "#/$defs/dateTime" }, "timeZone": { "type": "string" } }
+    },
+    "person": {
+      "type": "object", "additionalProperties": false, "required": ["name", "title"],
+      "properties": { "name": { "$ref": "#/$defs/name" }, "title": { "$ref": "#/$defs/name" } }
+    },
+    "citation": {
+      "type": "object", "additionalProperties": false, "required": ["type", "text", "url"],
+      "properties": { "type": { "enum": ["statute", "regulation", "compact_rule", "agency_guidance", "organization_policy", "publication"] }, "text": { "type": "string", "minLength": 1, "maxLength": 600 }, "url": { "$ref": "#/$defs/url" } }
+    },
+    "unit": { "enum": ["count", "usd", "usd_per_month", "days", "hours", "percent"] },
+    "value": { "description": "null only when the basis is unknown.", "oneOf": [{ "type": "null" }, { "type": "number" }] },
+    "basis": {
+      "type": "object", "required": ["type"], "discriminator": { "propertyName": "type" },
+      "oneOf": [
+        {
+          "additionalProperties": false, "required": ["type", "source", "asOf"],
+          "properties": { "type": { "const": "measured" }, "source": { "$ref": "#/$defs/text" }, "asOf": { "$ref": "#/$defs/date" } }
+        },
+        {
+          "additionalProperties": false, "required": ["type", "assumption"],
+          "properties": { "type": { "const": "modeled" }, "assumption": { "$ref": "#/$defs/text" } }
+        },
+        {
+          "additionalProperties": false, "required": ["type", "reason"],
+          "properties": { "type": { "const": "unknown" }, "reason": { "$ref": "#/$defs/text" } }
+        }
+      ]
+    },
+    "statement": {
+      "type": "object", "additionalProperties": false, "required": ["figure", "text"],
+      "properties": { "figure": { "type": "string" }, "text": { "type": "string", "minLength": 1, "maxLength": 420, "pattern": "\\S" } }
+    },
+    "next": {
+      "type": "object", "additionalProperties": false, "required": ["action", "owner", "due"],
+      "properties": { "action": { "$ref": "#/$defs/text" }, "owner": { "$ref": "#/$defs/name" }, "due": { "$ref": "#/$defs/nullableDate" } }
+    },
+    "unknown": {
+      "type": "object", "additionalProperties": false, "required": ["item", "why", "next"],
+      "properties": { "item": { "$ref": "#/$defs/text" }, "why": { "$ref": "#/$defs/text" }, "next": { "$ref": "#/$defs/next" } }
+    }
+  }
+}

@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "kind": "document",
   "metadata": {
-    "title": "Common Paper Mutual NDA — Standard Terms",
+    "title": "Common Paper Mutual NDA: Standard Terms",
     "subtitle": "Version 1.0 · licensed reference sample",
-    "confidentiality": "Layout reference only — cover page not included; not ready for signature"
+    "confidentiality": "Layout reference only: cover page not included; not ready for signature"
   },
   "intent": {
     "family": "legal"

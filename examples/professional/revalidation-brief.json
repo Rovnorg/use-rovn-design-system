@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "kind": "revalidation-brief",
+  "synthetic": true,
+  "aboutThisSample": "The organization, people, enrollments, amounts, dates and receipt IDs are invented, and no row was read from the CMS list. Every NPI fails its check digit. The rules and guidance cited are real. They were read on December 25, 2026 from search index copies of the official pages, and the pages themselves were not opened. Confirm the current text before you rely on it.",
+  "documentId": "SYN-RB-2026-0031",
+  "asOf": {
+    "at": "2026-12-14T09:00:00-07:00",
+    "timeZone": "America/Denver"
+  },
+  "organization": {
+    "name": "Example Ridge Health",
+    "location": "Sampleton, Colorado"
+  },
+  "reader": {
+    "name": "Dana Placeholder",
+    "title": "Chief Financial Officer"
+  },
+  "preparedBy": {
+    "name": "Riley Placeholder",
+    "title": "Provider enrollment lead"
+  },
+  "headline": "The hospital enrollment is due January 31, 2027 and is not ready to file",
+  "figures": {
+    "hospitalPayments": {
+      "label": "Monthly Medicare payments, hospital enrollment",
+      "value": 1940000,
+      "unit": "usd_per_month",
+      "basis": {
+        "type": "measured",
+        "source": "Remittance ledger, November 2026 total for E1",
+        "asOf": "2026-11-30"
+      }
+    },
+    "filingHours": {
+      "label": "Staff time left to finish the hospital application",
+      "value": 64,
+      "unit": "hours",
+      "basis": {
+        "type": "modeled",
+        "assumption": "Hours spent on the group application, scaled by the number of managing individuals still to document"
+      }
+    },
+    "weeklyHours": {
+      "label": "Enrollment staff time available each week",
+      "value": 22,
+      "unit": "hours",
+      "basis": {
+        "type": "measured",
+        "source": "Enrollment team schedule",
+        "asOf": "2026-12-11"
+      }
+    },
+    "rejectedClaims": {
+      "label": "Sleep clinic claims already rejected",
+      "value": null,
+      "unit": "count",
+      "basis": {
+        "type": "unknown",
+        "reason": "The billing system has not been searched by enrollment"
+      }
+    }
+  },
+  "truths": [
+    {
+      "figure": "count.pastDue",
+      "text": "of {{count.listed}} enrollments is past due. The sleep clinic passed its November 30, 2026 date with nothing submitted."
+    },
+    {
+      "figure": "clock.controllable",
+      "text": "of {{clock.total}}, added up across open applications that ran at the same time, were spent waiting on us. Outside parties held the work for {{clock.hold}}, with a receipt for each hold."
+    }
+  ],
+  "exposures": [
+    {
+      "figure": "amount.nearNotSubmitted",
+      "text": "is due by March 14, 2027 and not submitted. All of it is the hospital enrollment."
+    },
+    {
+      "figure": "amount.nearSubmitted",
+      "text": "is due by the same date, submitted, and waiting on the Medicare contractor."
+    },
+    {
+      "figure": "rejectedClaims",
+      "text": "number of sleep clinic claims already rejected. Billing has not searched for them yet."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "File the past due sleep clinic application now",
+      "atStake": "amount.pastDue",
+      "why": "The due date has passed and nobody owns the application. Medicare does not pay for services furnished while an enrollment is deactivated.",
+      "recommendation": "Assign it to Riley Placeholder today and file by December 18, 2026.",
+      "ifNotDecided": "The payments on this enrollment stay exposed, and the start date of any gap stays unknown.",
+      "owner": {
+        "name": "Dana Placeholder",
+        "title": "Chief Financial Officer"
+      },
+      "by": "2026-12-15"
+    },
+    {
+      "id": "D2",
+      "decision": "Move a second enrollment specialist to the hospital application",
+      "atStake": "hospitalPayments",
+      "why": "{{filingHours}} remain against {{weeklyHours}} a week for all enrollment work. No finish date was estimated.",
+      "recommendation": "Borrow one from medical staff services from December 21, 2026 until the filing receipt arrives.",
+      "ifNotDecided": "The same team keeps every open application, and nobody has shown that the hospital application can be filed before January 31, 2027.",
+      "owner": {
+        "name": "Lee Placeholder",
+        "title": "Chief Operating Officer"
+      },
+      "by": "2026-12-18"
+    },
+    {
+      "id": "D3",
+      "decision": "Name one owner for every TBD or blank date",
+      "atStake": "amount.undated",
+      "why": "The list shows no date for {{count.tbd}} TBD and {{count.blank}} blank enrollments, so no reminder comes from the list itself.",
+      "recommendation": "Have the owner read the list monthly and ask the contractor about each blank.",
+      "ifNotDecided": "A new due date can appear without anyone seeing it.",
+      "owner": {
+        "name": "Dana Placeholder",
+        "title": "Chief Financial Officer"
+      },
+      "by": "2027-01-08"
+    }
+  ],
+  "dueDateSource": {
+    "name": "CMS Medicare Revalidation List",
+    "url": "https://data.cms.gov/tools/medicare-revalidation-list",
+    "edition": "2026-12-01",
+    "readAt": "2026-12-14T08:10:00-07:00"
+  },
+  "enrollments": [
+    {
+      "id": "E1",
+      "name": "Example Ridge Medical Center",
+      "kind": "Hospital, CMS-855A",
+      "npi": "1000000000",
+      "due": {
+        "status": "dated",
+        "date": "2027-01-31"
+      },
+      "submission": {
+        "status": "in_preparation"
+      },
+      "monthlyPayments": {
+        "value": 1940000,
+        "basis": {
+          "type": "measured",
+          "source": "Remittance ledger",
+          "asOf": "2026-11-30"
+        }
+      },
+      "owner": "Riley Placeholder"
+    },
+    {
+      "id": "E2",
+      "name": "Example Ridge Physicians Group",
+      "kind": "Group practice, CMS-855B",
+      "npi": "1111111111",
+      "due": {
+        "status": "dated",
+        "date": "2027-01-31"
+      },
+      "submission": {
+        "status": "submitted",
+        "on": "2026-12-04",
+        "receiptId": "syn-855b-0412"
+      },
+      "monthlyPayments": {
+        "value": 612000,
+        "basis": {
+          "type": "measured",
+          "source": "Remittance ledger",
+          "asOf": "2026-11-30"
+        }
+      },
+      "owner": "Riley Placeholder"
+    },
+    {
+      "id": "E3",
+      "name": "Example Ridge Home Health",
+      "kind": "Home health agency, CMS-855A",
+      "npi": "1222222222",
+      "due": {
+        "status": "dated",
+        "date": "2027-03-31"
+      },
+      "submission": {
+        "status": "not_started"
+      },
+      "monthlyPayments": {
+        "value": 238000,
+        "basis": {
+          "type": "measured",
+          "source": "Remittance ledger",
+          "asOf": "2026-11-30"
+        }
+      },
+      "owner": "Sam Placeholder"
+    },
+    {
+      "id": "E4",
+      "name": "Example Ridge Sleep Clinic",
+      "kind": "Clinic, CMS-855B",
+      "npi": "1333333333",
+      "due": {
+        "status": "dated",
+        "date": "2026-11-30"
+      },
+      "submission": {
+        "status": "not_started"
+      },
+      "monthlyPayments": {
+        "value": 47500,
+        "basis": {
+          "type": "measured",
+          "source": "Remittance ledger",
+          "asOf": "2026-11-30"
+        }
+      },
+      "owner": null
+    },
+    {
+      "id": "E5",
+      "name": "Example Ridge Rehabilitation Unit",
+      "kind": "Hospital unit, CMS-855A",
+      "npi": "1444444444",
+      "due": {
+        "status": "dated",
+        "date": "2027-04-30"
+      },
+      "submission": {
+        "status": "not_started"
+      },
+      "monthlyPayments": {
+        "value": 186000,
+        "basis": {
+          "type": "modeled",
+          "assumption": "Hospital ledger split by discharges, because the unit is not posted separately"
+        }
+      },
+      "owner": "Sam Placeholder"
+    },
+    {
+      "id": "E6",
+      "name": "Marisol Testcase, MD",
+      "kind": "Physician, CMS-855I",
+      "npi": "1234567890",
+      "due": {
+        "status": "tbd"
+      },
+      "submission": {
+        "status": "not_started"
+      },
+      "monthlyPayments": {
+        "value": null,
+        "basis": {
+          "type": "unknown",
+          "reason": "Reassignment to the group has not been read"
+        }
+      },
+      "owner": "Riley Placeholder"
+    },
+    {
+      "id": "E7",
+      "name": "Nolan Fixture, DO",
+      "kind": "Physician, CMS-855I",
+      "npi": "1555555555",
+      "due": {
+        "status": "dated",
+        "date": "2027-03-31"
+      },
+      "submission": {
+        "status": "in_preparation"
+      },
+      "monthlyPayments": {
+        "value": 31000,
+        "basis": {
+          "type": "modeled",
+          "assumption": "Group payments divided evenly by billing physicians"
+        }
+      },
+      "owner": "Riley Placeholder"
+    },
+    {
+      "id": "E8",
+      "name": "Pilar Sampleton, NP",
+      "kind": "Nurse practitioner, CMS-855I",
+      "npi": "1666666666",
+      "due": {
+        "status": "dated",
+        "date": "2027-02-28"
+      },
+      "submission": {
+        "status": "submitted",
+        "on": "2026-12-09",
+        "receiptId": "syn-855i-0977"
+      },
+      "monthlyPayments": {
+        "value": 18500,
+        "basis": {
+          "type": "modeled",
+          "assumption": "Group payments divided evenly by billing physicians, reduced for the nurse practitioner fee schedule"
+        }
+      },
+      "owner": "Riley Placeholder"
+    },
+    {
+      "id": "E9",
+      "name": "Example Valley Clinic",
+      "kind": "Rural health clinic, CMS-855A",
+      "npi": "1777777777",
+      "due": {
+        "status": "tbd"
+      },
+      "submission": {
+        "status": "not_started"
+      },
+      "monthlyPayments": {
+        "value": 94000,
+        "basis": {
+          "type": "measured",
+          "source": "Remittance ledger",
+          "asOf": "2026-11-30"
+        }
+      },
+      "owner": "Sam Placeholder"
+    },
+    {
+      "id": "E10",
+      "name": "Example Ridge Imaging",
+      "kind": "Independent diagnostic testing facility, CMS-855B",
+      "npi": "1888888888",
+      "due": {
+        "status": "blank"
+      },
+      "submission": {
+        "status": "not_started"
+      },
+      "monthlyPayments": {
+        "value": 57000,
+        "basis": {
+          "type": "measured",
+          "source": "Remittance ledger",
+          "asOf": "2026-11-30"
+        }
+      },
+      "owner": null
+    },
+    {
+      "id": "E11",
+      "name": "Example Ridge Surgery Center",
+      "kind": "Ambulatory surgical center, CMS-855B",
+      "npi": "1999999999",
+      "due": {
+        "status": "dated",
+        "date": "2026-10-31"
+      },
+      "submission": {
+        "status": "approved",
+        "on": "2026-10-20",
+        "receiptId": "syn-855b-0388"
+      },
+      "monthlyPayments": {
+        "value": 205000,
+        "basis": {
+          "type": "measured",
+          "source": "Remittance ledger",
+          "asOf": "2026-11-30"
+        }
+      },
+      "owner": "Sam Placeholder"
+    },
+    {
+      "id": "E12",
+      "name": "Otis Mockingham, CRNA",
+      "kind": "Nurse anesthetist, CMS-855I",
+      "npi": "1010101010",
+      "due": {
+        "status": "blank"
+      },
+      "submission": {
+        "status": "not_started"
+      },
+      "monthlyPayments": {
+        "value": null,
+        "basis": {
+          "type": "unknown",
+          "reason": "Billing under this NPI has not been checked"
+        }
+      },
+      "owner": null
+    }
+  ],
+  "clocks": [
+    {
+      "id": "C1",
+      "item": "Hospital application, E1",
+      "startedOn": "2026-09-15",
+      "readOn": "2026-12-14",
+      "totalDays": 90,
+      "source": "enrollment work log",
+      "segments": [
+        {
+          "clock": "controllable",
+          "label": "Collect ownership and managing control records",
+          "owner": "Riley Placeholder",
+          "from": "2026-09-15",
+          "to": "2026-10-20"
+        },
+        {
+          "clock": "external_hold",
+          "label": "Wait for the certified license copy",
+          "party": "State facility licensing office",
+          "from": "2026-10-20",
+          "to": "2026-11-09",
+          "receipt": {
+            "id": "syn-lic-5521",
+            "what": "Request receipt from the office",
+            "on": "2026-10-20"
+          }
+        },
+        {
+          "clock": "controllable",
+          "label": "Obtain board officer signatures",
+          "owner": "Lee Placeholder",
+          "from": "2026-11-09",
+          "to": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "item": "Physicians group application, E2",
+      "startedOn": "2026-10-05",
+      "readOn": "2026-12-14",
+      "totalDays": 70,
+      "source": "enrollment work log",
+      "segments": [
+        {
+          "clock": "controllable",
+          "label": "Prepare and sign the application",
+          "owner": "Riley Placeholder",
+          "from": "2026-10-05",
+          "to": "2026-12-04"
+        },
+        {
+          "clock": "external_hold",
+          "label": "Contractor review",
+          "party": "Medicare contractor",
+          "from": "2026-12-04",
+          "to": "2026-12-14",
+          "receipt": {
+            "id": "syn-855b-0412",
+            "what": "Submission receipt",
+            "on": "2026-12-04"
+          }
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "item": "Sleep clinic application, E4",
+      "startedOn": "2026-10-12",
+      "readOn": "2026-12-14",
+      "totalDays": 63,
+      "source": "enrollment work log",
+      "segments": [
+        {
+          "clock": "controllable",
+          "label": "Notice received, nobody assigned",
+          "owner": null,
+          "from": "2026-10-12",
+          "to": "2026-12-14"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rule": "A provider or supplier other than a DMEPOS supplier revalidates every 5 years and submits within 60 calendar days of the notice. CMS may ask off cycle.",
+      "citation": {
+        "type": "regulation",
+        "text": "42 CFR 424.515",
+        "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-424/subpart-P/section-424.515"
+      }
+    },
+    {
+      "rule": "Medicare may place a stay on the enrollment or deactivate it. A stay lasts at most 60 days. Claims for services during a stay are rejected, with an exception if compliance is restored in time.",
+      "citation": {
+        "type": "regulation",
+        "text": "42 CFR 424.541(a)",
+        "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-424/subpart-P/section-424.541"
+      }
+    },
+    {
+      "rule": "Services furnished while deactivated are not paid by Medicare.",
+      "citation": {
+        "type": "regulation",
+        "text": "42 CFR 424.540(e)",
+        "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-424/subpart-P/section-424.540"
+      }
+    },
+    {
+      "rule": "A final rule published November 9, 2026 changes Medicare enrollment requirements. Its effect on the sections above was not checked for this brief.",
+      "citation": {
+        "type": "regulation",
+        "text": "91 FR 72022",
+        "url": "https://www.govinfo.gov/link/fr/91/72022?link-type=html"
+      }
+    },
+    {
+      "rule": "If the due date is missed, Medicare may hold payment or deactivate billing privileges.",
+      "citation": {
+        "type": "agency_guidance",
+        "text": "CMS, Revalidations",
+        "url": "https://www.cms.gov/medicare/enrollment-renewal/providers-suppliers/revalidations"
+      }
+    },
+    {
+      "rule": "TBD means CMS has not set a due date yet. An application sent while TBD is listed is returned as unsolicited.",
+      "citation": {
+        "type": "agency_guidance",
+        "text": "CMS, Revalidation Cycle 2 questions and answers",
+        "url": "https://www.cms.gov/Medicare/Provider-Enrollment-and-Certification/MedicareProviderSupEnroll/Downloads/Reval_Cycle2_FAQs.pdf"
+      }
+    }
+  ],
+  "unknowns": [
+    {
+      "item": "Whether the sleep clinic enrollment is already held or deactivated",
+      "why": "The contractor has not answered the question sent on December 11, 2026.",
+      "next": {
+        "action": "Call the contractor and record the answer.",
+        "owner": "Riley Placeholder",
+        "due": "2026-12-15"
+      }
+    },
+    {
+      "item": "Why the list is blank for E10 and E12",
+      "why": "CMS gives no reason for a blank date.",
+      "next": {
+        "action": "Ask the contractor about both enrollments.",
+        "owner": "Sam Placeholder",
+        "due": "2026-12-18"
+      }
+    },
+    {
+      "item": "Monthly payments for E6 and E12",
+      "why": "Billing under these enrollments has not been read.",
+      "next": {
+        "action": "Pull remittances by NPI.",
+        "owner": "Sam Placeholder",
+        "due": "2026-12-18"
+      }
+    },
+    {
+      "item": "Whether the new enrollment rule changes a date here",
+      "why": "The November 9, 2026 final rule has not been read for this brief.",
+      "next": {
+        "action": "Read its enrollment sections.",
+        "owner": "Riley Placeholder",
+        "due": "2026-12-22"
+      }
+    }
+  ]
+}

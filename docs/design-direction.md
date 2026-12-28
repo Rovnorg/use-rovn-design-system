@@ -1,4 +1,7 @@
-# Rōvn document art direction — 3 October 2026
+# Rōvn document art direction
+
+Current as of 25 December 2026. The composition direction dates from 3 October 2026;
+the type and colour values below replace the ones published then.
 
 The founder rejected both the repetitive amber/paper template and the subsequent
 sterile office-style revision. The direction is a recognizable, beautifully
@@ -27,30 +30,82 @@ invent company claims, statistics, quotations, approvals or decorative charts.
 ## The identity
 
 - Use the actual Rōvn lockup in `assets/brand/rovn-lockup.svg`, never a typed
-  approximation. Its paths are extracted unchanged from Jerry's original Paper
-  cover. The symbol can carry amber while the wordmark remains ink. Keep clear
-  space and correct proportions. Legal correspondence can use the ink-only mark.
+  approximation and never the symbol on an orange square tile. Its paths are
+  extracted unchanged from Jerry's original Paper cover. The sculptural R symbol
+  carries signature amber while the wordmark remains ink. Keep clear space and
+  correct proportions. Legal correspondence uses the ink-only mark.
 - Use **Crimson Pro** for expressive display typography and editorial reading,
-  **Inter** for clear body text, procedures and data, and **Fragment Mono** for
-  literal code and quiet folios. Font choice follows the role; font novelty is
-  not a quality criterion. Do not set every heading in heavy sans-serif.
-- Register the actual variable weight ranges: Crimson Pro 200–900, Inter 100–900.
-  Embed their real italic faces. Set `font-synthesis:none` so faux bold/italics
-  cannot replace the intended typography. The professional PDF embeds fonts;
-  native Office typography requires the corresponding fonts on the receiving system.
-- Use scale, proportion and rhythm: roughly 34–48pt display, 18–26pt editorial
-  section headings, 10–11pt body, and restrained metadata. Short memo/letter/legal
+  **Allo** for body text, procedures, labels and data, and **Fragment Mono** for
+  identifiers, hashes, timestamps, code and quiet folios. Font choice follows the
+  role; font novelty is not a quality criterion. Do not set every heading in heavy
+  sans-serif. Inter remains only in the historical `report-v1` route.
+- `src/fonts.mjs` registers the real faces for narrative documents: Crimson Pro 200 to 900 with its true
+  italic, Allo 100 to 900 with its Regular, Medium, SemiBold and Bold obliques, and
+  Fragment Mono with its italic. `font-synthesis:none` stops faux bold or italics
+  from replacing them. Allo's typed-arrow ligature is off, so a supplied `->` stays
+  as typed. The signed records use static Allo and Crimson Pro files instead, so their
+  PDFs embed TrueType and not Type 3 outlines. The professional PDF embeds fonts; native Office typography requires the
+  corresponding fonts on the receiving system.
+- Figures in tables and key values are tabular. All three faces contain the ō in
+  Rōvn. A character that none of them contains (Chinese or Japanese text, emoji,
+  the heavy check mark) is drawn in a system font, and the QA record names that
+  font in a warning. Replace the character or accept the substitution knowingly.
+- Use scale, proportion and rhythm: roughly 34 to 48pt display, 18 to 26pt editorial
+  section headings, 10 to 11pt body, and restrained metadata. Short memo/letter/legal
   work needs a quieter scale. Keep line lengths readable and related items aligned.
   Adjust composition and page flow before considering smaller type.
-- Pure white `#FFFFFF` is the page and reading canvas. No paper texture, cream,
-  ivory, beige, off-white panels, warm gradients or parchment effects.
-- Ink `#15181E` carries the information. Neutral gray supports metadata and rules.
-  Amber belongs visibly in the mark, section numerals, selected labels and useful
-  emphasis. Use dark amber `#9C590A` for small text on white, `#B66A09` for the mark,
-  and rich amber `#EAA544` against ink or as a bounded authored emphasis panel.
-  Keep amber subordinate to the content; never wash every page or table in it.
+
+### Colour
+
+`src/tokens.css` is the only file in the professional route that holds a colour
+value. Stylesheets, page footers and the Office exports read its names; a test
+rejects a literal colour anywhere else.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ink` | `#111318` | Text, structure, the ink panel |
+| `--secondary` | `#454B57` | Subtitles and supporting text |
+| `--muted` | `#606775` | Labels, captions, folios |
+| `--surface` | `#FFFFFF` | The page, always |
+| `--ground` | `#F3F4F6` | Around a page on screen |
+| `--quiet` | `#F8F9FA` | A bounded quiet area on screen |
+| `--field` | `#F4F5F7` | Recessed fields, such as a code block |
+| `--hairline` | ink at 8 percent | Rules and borders |
+| `--amber-text` | `#8C4E0B` | Small amber type on white |
+| `--amber` | `#EB9431` | The symbol, strokes, type on ink |
+| `--amber-tint` | `#FDF2E4` | One bounded authored callout |
+| `--status-checked` | `#11633B` | A fact checked at the source, and nothing else |
+| `--status-attested` | ink | Stated by a named organization or person: verified, approved, submitted, cleared, or an answer of yes |
+| `--status-reported` | secondary | Self-reported |
+| `--status-blocked` | `#A82420` | A stop or an adverse result |
+| `--status-attention` | ink | Needs a person |
+| `--status-waiting` | secondary | Not started or not returned |
+| `--status-conflict` | `#A82420` | Two sources disagree |
+| `--status-not-applicable` | muted | Does not apply, with a reason |
+
+- Pure white is the page and reading canvas. No paper texture, cream, ivory, beige,
+  sepia, warm gradients or parchment effects. The cool neutrals are for bounded
+  components, never for the page.
+- Amber is editorial warmth: the symbol, section numerals, selected labels, an
+  authored callout. Keep it subordinate to the content; never wash every page or
+  table in it. **Amber never reports a clinical, verification or workflow state.**
+
+### Status
+
+Status is always a mark and a word, never colour alone. Author the word inside
+`<span data-status="checked">Checked at the source</span>` in any rich text or table
+cell; the renderer adds the mark and the status colour in PDF, HTML and Word.
+States are `checked` (✓), `attested` (●), `reported` (□), `waiting` (○), `blocked` (✕),
+`conflict` (≠), `attention` (!) and `not-applicable` (/). Each mark is different, so a
+black and white print keeps the meaning. An unknown state, a missing word, or a status
+inside an ink or amber panel is an error.
+Write "Checked at the source" only when a live check of that source happened, and
+say when. The renderer cannot tell whether it did.
+
+### Emphasis
+
 - An occasional ink panel with white copy and an amber title can create a clear
-  focal point. A selected amber callout is supported when it earns its place.
+  focal point. A callout on the amber tint is supported when it earns its place.
   Do not automatically insert either into every document. Avoid decorative boxes,
   excessive rules and repeated section banners.
 
@@ -65,9 +120,11 @@ invent company claims, statistics, quotations, approvals or decorative charts.
 | Business plan | Larger opening; numbered chapter hierarchy | Choices, assumptions, execution |
 | Pricing sheet | Compact heading; aligned figures; quiet comparison grid | Scope, units, price |
 | Case study | Compact editorial story; visible evidence labels | Context, action, observed result |
-| SOP | Sans-serif action headings; repeated step gutter | Next action, owner, exception |
+| SOP | Allo action headings; repeated step gutter | Next action, owner, exception |
 | Letter | Discreet letterhead; familiar correspondence structure | Recipient, subject, message |
 | Agreement | Ink-only mark; conventional type and exact clauses | Supplied terms and execution structure |
+| Hire audit | As-of panel; human approval; three separate answers; open items, then the evidence table | Who decides, and can this person start, practice and be billed for |
+| Executive brief | One page of decide, exposed and true; supporting pages after it | What to decide, by when, on what basis |
 
 These are starting compositions, not ten prescribed outlines. Use supplied leads,
 key values, tables, cards, images or callouts only when they help the reader. Image

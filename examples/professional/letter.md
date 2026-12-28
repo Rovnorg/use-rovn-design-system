@@ -5,7 +5,7 @@ sender: Example programme office
 recipient: Morgan Chen, review lead
 date: 2026-09-11
 subject: Acceptance review for the September sample set
-confidentiality: Synthetic example — not sent
+confidentiality: Synthetic example, not sent
 ---
 
 Dear Morgan,

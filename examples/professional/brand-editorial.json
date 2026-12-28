@@ -5,18 +5,18 @@
     "eyebrow": "The Rōvn document system",
     "title": "Clarity, with character.",
     "subtitle": "An editorial direction for the work we put our name on.",
-    "date": "2026-10-03"
+    "date": "2026-12-25"
   },
   "intent": {
     "family": "report",
     "audience": "Rōvn founder and design team",
     "readerAction": "Review typography, brand presence and document composition",
-    "designRationale": "A one-page brand specimen: original Paper logo, expressive variable serif display, deliberate amber, pure-white reading surface and useful typographic contrast. Not a company performance report."
+    "designRationale": "A one-page brand specimen: original R symbol and wordmark, expressive variable serif display, editorial amber, pure-white reading surface and useful typographic contrast. Not a company performance report."
   },
   "sections": [
     {"id":"point-of-view","title":"A recognizable point of view","blocks":[
       {"type":"lead","text":"Beautiful documents begin with a clear purpose. The identity should make that purpose easier to see."},
-      {"type":"paragraph","text":"The original Rōvn mark anchors the page. Crimson Pro brings character to the headline; Inter keeps the details precise. Amber carries emphasis. Space gives the work room to breathe."}
+      {"type":"paragraph","text":"The original Rōvn mark anchors the page. Crimson Pro brings character to the headline; Allo keeps the details clear; Fragment Mono marks identifiers. Amber adds warmth, never a verdict. Space gives the work room to breathe."}
     ]},
     {"id":"composition","title":"The right shape for the occasion","blocks":[
       {"type":"cards","items":[

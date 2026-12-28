@@ -1,6 +1,7 @@
 # Inter
 
-Self-hosted Inter variable webfonts by Rasmus Andersson, with upright and italic styles and weights 100–900.
+Self-hosted Inter variable webfonts by Rasmus Andersson, with upright and italic styles and weights 100 to 900.
+This repository keeps Inter only for the historical `report-v1` route. Current documents use Allo; see [`../allo/`](../allo/).
 
 ## Usage
 

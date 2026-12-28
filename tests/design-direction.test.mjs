@@ -50,7 +50,9 @@ test('every professional family keeps a white canvas, real brand mark and proper
       assert.ok(result.images.every(v=>v==='none'),family);
       assert.equal(result.logo,'Rōvn');
       assert.equal(result.synthesis,'none');
-      assert.ok(result.faces.some(f=>f.family==='Inter' && f.weight==='100 900' && f.style==='normal'));
+      assert.ok(result.faces.some(f=>f.family==='Allo' && f.weight==='100 900' && f.style==='normal'));
+      assert.ok(result.faces.some(f=>f.family==='Allo' && f.weight==='700' && f.style==='italic'));
+      assert.ok(result.faces.every(f=>['Allo','Crimson','FragmentMono'].includes(f.family)));
       assert.ok(result.faces.some(f=>f.family==='Crimson' && f.weight==='200 900' && f.style==='italic'));
     }
   } finally { await browser.close(); }

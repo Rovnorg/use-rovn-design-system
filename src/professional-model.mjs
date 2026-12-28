@@ -79,7 +79,8 @@ function normalizeBlock(block, ids, counter) {
   if (result.type === 'list-item' && result.depth != null && (!Number.isInteger(result.depth) || result.depth < 0 || result.depth > 8)) throw new Error('list-item depth must be an integer from 0 to 8.');
   if (result.type === 'list-item' && result.marker != null) string(result.marker, 'list-item marker');
   if (result.type === 'code') { string(result.text, 'code text', true); if (result.language != null) string(result.language, 'code language'); }
-  if (result.type === 'callout' && result.variant != null && ![1, 2, 3, 4, 5, 6].includes(result.variant)) throw new Error('Callout variant must be 1–6.');
+  if (result.type === 'callout' && result.variant != null && ![1, 2, 3, 4, 5, 6].includes(result.variant)) throw new Error('Callout variant must be 1 to 6.');
+  if (result.type === 'callout' && [2, 3].includes(result.variant) && /data-status=/.test(`${result.html} ${result.note}`)) throw new Error('Status belongs on a white surface. Use callout variant 1 or move the status out of the ink or amber panel.');
   if (result.images) result.images = result.images.map(image => ({ ...image, caption: image.caption == null ? image.caption : cleanInline(string(image.caption,'image caption')) }));
   if (result.type === 'image' && result.height != null && (!Number.isFinite(result.height) || result.height <= 0 || result.height > 900)) throw new Error('image height must be a positive number no greater than 900.');
   if (result.type === 'image-band' && result.amberSrc != null) throw new Error('image-band amberSrc is not supported by professional-v2.');

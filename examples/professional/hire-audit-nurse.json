@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "kind": "hire-audit",
+  "synthetic": true,
+  "aboutThisSample": "The people, facilities, results, receipt IDs and dates are invented. The NPI fails its check digit. The issuing sources are real organizations, but none of them was contacted for this sample. The legal citations are real. They were read on December 25, 2026 from search index copies of the official pages, and the pages themselves were not opened. Some citations link to the official page that holds the text and not to the section itself. Confirm the current text before you rely on it.",
+  "documentId": "SYN-HA-2026-0157",
+  "asOf": {
+    "at": "2026-12-17T09:00:00-07:00",
+    "timeZone": "America/Denver"
+  },
+  "preparedBy": {
+    "name": "Jordan Placeholder",
+    "title": "Medical staff office lead"
+  },
+  "clinician": {
+    "name": "Nellie Fixture",
+    "credential": "RN",
+    "specialty": "Emergency nursing",
+    "npi": "1010101010"
+  },
+  "site": {
+    "name": "Example Ridge Medical Center",
+    "location": "Sampleton, Colorado",
+    "organization": "Example Ridge Health"
+  },
+  "role": {
+    "title": "Staff nurse",
+    "department": "Emergency Department",
+    "proposedStart": "2027-01-04"
+  },
+  "scope": {
+    "statement": "Three separate questions about Nellie Fixture as a staff nurse at Example Ridge Medical Center, for a proposed start of January 4, 2027.",
+    "covers": [
+      "This nurse, at this site, in this role only",
+      "The multistate license and the move to Colorado",
+      "Offer, disclosure, authorization and report times",
+      "Occupational health clearance as one yes or no field"
+    ],
+    "excludes": [
+      "Unit competencies, which the nurse manager records during orientation",
+      "Any other Example Ridge site"
+    ]
+  },
+  "answers": {
+    "start": {
+      "answer": "not_yet",
+      "statement": "The signed authorization for the background report has no recorded time, and occupational health has not reported clearance.",
+      "restsOn": [
+        "F1",
+        "F5",
+        "F6",
+        "F8"
+      ],
+      "waitingOn": [
+        "authorization",
+        "occ_health_cleared"
+      ]
+    },
+    "practice": {
+      "answer": "yes",
+      "statement": "The Arizona multistate license is active and may be used in Colorado while the Colorado application is processed.",
+      "restsOn": [
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F7"
+      ],
+      "waitingOn": []
+    },
+    "bill": {
+      "answer": "not_applicable",
+      "statement": "The hospital does not bill separately for a staff nurse in this role.",
+      "restsOn": [],
+      "waitingOn": []
+    }
+  },
+  "checkLimit": {
+    "days": 30,
+    "basis": "Example Ridge Health credentialing policy MS-4 sets this limit."
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "group": "Identity and license",
+      "fact": "Government photo identification",
+      "finding": "Seen in person. Name matches the application.",
+      "gates": [
+        "start"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Example Ridge Health, Human Resources"
+      },
+      "method": "organization_review",
+      "checkedAt": "2026-12-04T13:30:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "organization_verified",
+      "receiptId": "syn-27fb60d9",
+      "next": null
+    },
+    {
+      "id": "F2",
+      "group": "Identity and license",
+      "fact": "Arizona registered nurse license, multistate",
+      "finding": "Active. Multistate privilege shown. No discipline shown.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Nursys",
+        "url": "https://www.nursys.com/"
+      },
+      "method": "issuer_lookup",
+      "checkedAt": "2026-12-17T07:41:00-07:00",
+      "sourceDataAsOf": "2026-12-17",
+      "validUntil": "2028-04-01",
+      "evidence": "source_checked",
+      "receiptId": "syn-8d14e3a6",
+      "next": null
+    },
+    {
+      "id": "F3",
+      "group": "Identity and license",
+      "fact": "Colorado application for a multistate license",
+      "finding": "Filed November 30, 2026 and received by the board. Not yet issued.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Colorado Board of Nursing",
+        "url": "https://dpo.colorado.gov/Nursing"
+      },
+      "method": "issuer_reply",
+      "checkedAt": "2026-12-16T15:22:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "source_checked",
+      "receiptId": "syn-f5907b1c",
+      "next": {
+        "action": "Check the application again and record the Colorado license when it is issued.",
+        "owner": "Jordan Placeholder",
+        "due": "2027-01-04"
+      }
+    },
+    {
+      "id": "F4",
+      "group": "Identity and license",
+      "fact": "Date of the move to Colorado",
+      "finding": "November 2, 2026, as the nurse stated. Human Resources read the lease for the Colorado address, which starts on that day.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Example Ridge Health, Human Resources"
+      },
+      "method": "organization_review",
+      "checkedAt": "2026-12-04T13:35:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "organization_verified",
+      "receiptId": "syn-52e90b7d",
+      "next": null
+    },
+    {
+      "id": "F5",
+      "group": "Exclusions and employment",
+      "fact": "OIG exclusion list",
+      "finding": "No match on name or NPI.",
+      "gates": [
+        "start",
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "HHS Office of Inspector General",
+        "url": "https://oig.hhs.gov/exclusions/"
+      },
+      "method": "issuer_data_service",
+      "checkedAt": "2026-12-17T07:43:00-07:00",
+      "sourceDataAsOf": "2026-12-08",
+      "validUntil": null,
+      "evidence": "source_checked",
+      "receiptId": "syn-39ac82e0",
+      "next": null
+    },
+    {
+      "id": "F6",
+      "group": "Exclusions and employment",
+      "fact": "Federal award exclusions",
+      "finding": "No active exclusion found.",
+      "gates": [
+        "start"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "SAM.gov",
+        "url": "https://sam.gov/"
+      },
+      "method": "issuer_data_service",
+      "checkedAt": "2026-12-17T07:44:00-07:00",
+      "sourceDataAsOf": "2026-12-17",
+      "validUntil": null,
+      "evidence": "source_checked",
+      "receiptId": "syn-be62d718",
+      "next": null
+    },
+    {
+      "id": "F7",
+      "group": "Exclusions and employment",
+      "fact": "Basic life support card",
+      "finding": "Current. Card number confirmed with the training center.",
+      "gates": [
+        "practice"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Example Training Center"
+      },
+      "method": "issuer_reply",
+      "checkedAt": "2026-12-08T11:02:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": "2027-09-30",
+      "evidence": "source_checked",
+      "receiptId": "syn-04c7f1b5",
+      "next": null
+    },
+    {
+      "id": "F8",
+      "group": "Exclusions and employment",
+      "fact": "Signed offer and position description",
+      "finding": "Both signed documents are on file.",
+      "gates": [
+        "start"
+      ],
+      "outcome": "clear",
+      "source": {
+        "name": "Example Ridge Health, Human Resources"
+      },
+      "method": "organization_review",
+      "checkedAt": "2026-12-02T15:45:00-07:00",
+      "sourceDataAsOf": null,
+      "validUntil": null,
+      "evidence": "organization_verified",
+      "receiptId": "syn-c1e85a3f",
+      "next": null
+    }
+  ],
+  "compacts": {
+    "nlc": {
+      "status": "applies",
+      "finding": "Nellie Fixture moved primary state of residence from Arizona to Colorado, and both states are in the compact. She applied in Colorado before the deadline. While the application is processed she may keep practicing on the existing multistate license. Arizona deactivates that license once Colorado issues the new one.",
+      "citations": [
+        {
+          "type": "compact_rule",
+          "text": "NLC Rule 403(1) and (2)",
+          "url": "https://www.nursecompact.com/files/nlc_rules_2024.pdf"
+        }
+      ],
+      "deadline": {
+        "label": "Apply in Colorado by",
+        "from": "2026-11-02",
+        "fromFact": "F4",
+        "days": 60,
+        "by": "2027-01-01",
+        "citation": {
+          "type": "compact_rule",
+          "text": "NLC Rule 402(2), effective January 2, 2024",
+          "url": "https://www.nursecompact.com/files/nlc_rules_2024.pdf"
+        }
+      },
+      "steps": [
+        {
+          "step": "Obtain proof of the filing date and place it in the file.",
+          "fact": null,
+          "owner": "Nellie Fixture",
+          "due": "2026-12-22",
+          "citation": {
+            "type": "compact_rule",
+            "text": "NLC Rule 402(2), effective January 2, 2024",
+            "url": "https://www.nursecompact.com/files/nlc_rules_2024.pdf"
+          },
+          "eta": null
+        },
+        {
+          "step": "Replace the Arizona license record with the Colorado license when it is issued.",
+          "fact": "F3",
+          "owner": "Jordan Placeholder",
+          "due": "2027-01-04",
+          "citation": {
+            "type": "statute",
+            "text": "C.R.S. 24-60-3802, enacted by SB18-027",
+            "url": "https://leg.colorado.gov/bills/sb18-027"
+          },
+          "eta": null
+        }
+      ]
+    },
+    "imlc": {
+      "status": "not_applicable",
+      "reason": "This compact covers physicians. This role is a registered nurse."
+    }
+  },
+  "background": {
+    "jurisdiction": {
+      "name": "Colorado",
+      "rule": "An employer may not ask about criminal history on an initial application or advertise that people with a criminal history may not apply. The statute has exceptions, including a position for which a law or regulation requires a criminal history check. See C.R.S. 8-2-130(4) and decide whether one applies to this position.",
+      "citation": {
+        "type": "statute",
+        "text": "C.R.S. 8-2-130, Colorado General Assembly statute titles",
+        "url": "https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download"
+      },
+      "guidance": {
+        "type": "agency_guidance",
+        "text": "Colorado Department of Labor and Employment, INFO #9C, December 8, 2023",
+        "url": "https://cdle.colorado.gov/sites/cdle/files/info_%239c_chance_to_compete_act_12.08.23.pdf"
+      }
+    },
+    "conditionalOffer": {
+      "status": "recorded",
+      "at": "2026-12-01T14:00:00-07:00",
+      "note": "Offer sent by Human Resources."
+    },
+    "disclosure": {
+      "status": "recorded",
+      "at": "2026-12-02T10:15:00-07:00",
+      "note": "Given as a document that holds only the disclosure."
+    },
+    "authorization": {
+      "status": "missing",
+      "next": {
+        "action": "Find the signed authorization and its time. If there is none, do not use this report. Get a written authorization first, then order a new report.",
+        "owner": "Casey Placeholder, Human Resources",
+        "due": "2026-12-18"
+      }
+    },
+    "reportOrdered": {
+      "status": "recorded",
+      "at": "2026-12-03T09:30:00-07:00",
+      "note": "Ordered from Example Screening Company. The report stays in the hiring file."
+    },
+    "preAdverseNotice": {
+      "status": "not_applicable",
+      "reason": "No adverse action based on the report is being considered."
+    },
+    "disputeWindow": {
+      "status": "not_applicable",
+      "reason": "No pre-adverse action notice was sent, so no window is open."
+    }
+  },
+  "occupationalHealth": {
+    "occ_health_cleared": false
+  },
+  "approver": {
+    "name": "Morgan Placeholder",
+    "title": "Chief Nursing Officer",
+    "authority": "May approve nursing hires at Example Ridge Medical Center under Example Ridge Health policy HR-12.",
+    "decision": "deferred",
+    "statement": "Do not start until the authorization is found and occupational health reports clearance. The offer stands.",
+    "personallyReviewed": true,
+    "decidedAt": "2026-12-17T10:42:00-07:00"
+  },
+  "unknowns": [
+    {
+      "item": "When Colorado will issue the license",
+      "why": "No published time was found for this board.",
+      "next": {
+        "action": "Ask the board when it confirms the filing date.",
+        "owner": "Nellie Fixture",
+        "due": "2026-12-22"
+      }
+    }
+  ],
+  "receiptLink": {
+    "status": "synthetic",
+    "checkedAt": null
+  },
+  "receipt": {
+    "version": 1,
+    "canonicalization": "RFC 8785",
+    "digest": "SHA-256",
+    "algorithm": "Ed25519",
+    "keyId": "SYNTHETIC-TEST-KEY-1:1ee2fb4134cee952",
+    "signedAt": "2026-12-17T17:55:00Z",
+    "payloadSha256": "a31e7086f7cbe975e6891443d9f907b205b173d6a129c366ca32b5761fbfe3df",
+    "bundleSha256": "0da626fe33975779c7d09c992f3fb671438c50e46f384499cc478ef6f6e4058a",
+    "signature": "yQROQCnhXMf9JSZtUVNHLD2Jvnkpl_otjw2zpnKsVjfCc_1XfilMD3XTtn_rkqYxitMMEa1m_-VmVBsToUtRDQ"
+  }
+}

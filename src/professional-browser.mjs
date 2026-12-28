@@ -1,23 +1,28 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { root } from './runtime.mjs';
+import { fontFaceCss } from './fonts.mjs';
+import { statusMarks } from './status.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-const data = async filename => `data:${path.extname(filename) === '.ttf' ? 'font/ttf' : 'font/woff2'};base64,${(await fs.readFile(filename)).toString('base64')}`;
-function rich(value) { return String(value || '').replace(/<span data-note="([^"]+)">([\s\S]*?)<\/span>/g, (_, key, label) => `<sup class="note-ref"><a href="#note-${escape(key)}" aria-label="Note ${escape(key)}">${label}</a></sup>`); }
-function plain(value) { return String(value || '').replace(/<[^>]+>/g, ' ').replace(/&(?:amp|lt|gt|quot|#39);/g, ' ').replace(/\s+/g, ' ').trim(); }
+function rich(value) { return String(value || '').replace(/<span data-note="([^"]+)">([\s\S]*?)<\/span>/g, (_, key, label) => `<sup class="note-ref"><a href="#note-${escape(key)}" aria-label="Note ${escape(key)}">${label}</a></sup>`).replace(/<span data-status="([^"]+)">/g, (_, state) => `<span class="status status-${escape(state)}" data-mark="${escape(statusMarks[state])}">`); }
+// The words a reader should see, for the content check. Rich fields are HTML;
+// literal fields go through escape() first so "R&D" and "Array<string>" survive.
+const entities = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+function plain(value) { return String(value || '').replace(/<[^>]+>/g, ' ').replace(/&(?:amp|lt|gt|quot|#39);/g, entity => entities[entity]).replace(/\s+/g, ' ').trim(); }
 function expected(block) {
+  const literal = (...values) => values.filter(value => value != null).map(escape).join(' ');
   if (block.type === 'table') return plain([block.caption, ...block.headers, ...block.rows.flat(), block.note].join(' '));
-  if (block.type === 'cards') return plain([...block.items.flatMap((item, index) => [index + 1, item.title, item.html]), block.note].join(' '));
-  if (block.type === 'callout') return plain([block.title, block.html, block.note].join(' '));
-  if (block.type === 'key-values') return plain(block.items.flatMap(item => [item.label, item.value]).join(' '));
-  if (block.type === 'definition-list') return plain(block.items.flatMap(item => [item.term, item.definition]).join(' '));
-  if (block.type === 'clause') return plain([block.label, block.title, block.html, block.note].join(' '));
-  if (block.type === 'list-item') return plain([block.marker, block.html, block.note].join(' '));
-  if (block.type === 'signature') return plain([block.caption, ...block.parties.flatMap(party => [party.name, party.role, party.organization]), block.note].join(' '));
+  if (block.type === 'cards') return plain([...block.items.flatMap((item, index) => [index + 1, literal(item.title), item.html]), block.note].join(' '));
+  if (block.type === 'callout') return plain([literal(block.title), block.html, block.note].join(' '));
+  if (block.type === 'key-values') return plain(block.items.map(item => literal(item.label, item.value)).join(' '));
+  if (block.type === 'definition-list') return plain(block.items.map(item => literal(item.term, item.definition)).join(' '));
+  if (block.type === 'clause') return plain([literal(block.label, block.title), block.html, block.note].join(' '));
+  if (block.type === 'list-item') return plain([literal(block.marker), block.html, block.note].join(' '));
+  if (block.type === 'signature') return plain([literal(block.caption, ...block.parties.flatMap(party => [party.name, party.role, party.organization])), block.note].join(' '));
   if (block.type === 'image' || block.type === 'image-band') return plain(block.caption);
-  if (block.type === 'image-column') return plain(block.blocks.map(expected).join(' ') + block.images.map(image => image.caption || '').join(' '));
-  return plain([block.html || block.text || '', block.title, block.label, block.marker, block.note].join(' '));
+  if (block.type === 'image-column') return plain(block.blocks.map(child => escape(expected(child))).join(' ') + block.images.map(image => image.caption || '').join(' '));
+  return plain([block.html || literal(block.text), literal(block.title, block.label, block.marker), block.note].join(' '));
 }
 function attributes(block) { const text = expected(block); return `id="${escape(block.id)}" data-block="${escape(block.id)}"${text ? ` data-expected="${escape(text)}"` : ''}`; }
 function note(block) { return block.note ? `<small class="block-note">${rich(block.note)}</small>` : ''; }
@@ -78,14 +83,15 @@ function sectionHeader(section, index, family) {
   return `<header><span>${number}</span><h2 id="${id}-title">${title}</h2></header>`;
 }
 export async function renderProfessionalHtml(doc) {
-  const [inter, interItalic, crimson, crimsonItalic, mono, logo] = await Promise.all([data(path.join(root, 'assets/fonts/inter/InterVariable.woff2')), data(path.join(root, 'assets/fonts/inter/InterVariable-Italic.woff2')), data(path.join(root, 'assets/fonts/Crimson_Pro/CrimsonPro-VariableFont_wght.ttf')), data(path.join(root, 'assets/fonts/Crimson_Pro/CrimsonPro-Italic-VariableFont_wght.ttf')), data(path.join(root, 'assets/fonts/fragment-mono/FragmentMono-Regular.woff2')), fs.readFile(path.join(root, 'assets/brand/rovn-lockup.svg'), 'utf8')]);
+  const source = file => fs.readFile(path.join(root, file), 'utf8');
+  const [faces, tokenCss, layoutCss, logo] = await Promise.all([fontFaceCss(), source('src/tokens.css'), source('src/professional.css'), source('assets/brand/rovn-lockup.svg')]);
   const family = doc.intent.family;
   const body = `${cover(doc, logo)}${needsContents(doc) ? contents(doc) : ''}${doc.sections.map((section, index) => `<section class="sheet section section-${index + 1}${section.pageBreakBefore ? ' manual-break' : ''}" id="${escape(section.id)}" ${section.title ? `aria-labelledby="${escape(section.id)}-title"` : ''}>${sectionHeader(section, index, family)}<div class="section-body">${section.blocks.map(block => blockHtml(block, family)).join('')}</div></section>`).join('')}${references(doc)}${Object.keys(doc.footnotes).length ? `<section class="notes"><h2>Notes</h2><ol>${Object.entries(doc.footnotes).map(([key, note]) => `<li id="note-${escape(key)}"><span class="note-label">${escape(key)}.</span> ${rich(note)}</li>`).join('')}</ol></section>` : ''}`;
-  const css = `@font-face{font-family:Inter;src:url(${inter}) format('woff2');font-weight:100 900;font-style:normal}@font-face{font-family:Inter;src:url(${interItalic}) format('woff2');font-weight:100 900;font-style:italic}@font-face{font-family:Crimson;src:url(${crimson}) format('truetype');font-weight:200 900;font-style:normal}@font-face{font-family:Crimson;src:url(${crimsonItalic}) format('truetype');font-weight:200 900;font-style:italic}@font-face{font-family:FragmentMono;src:url(${mono}) format('woff2');font-weight:400;font-style:normal}${/* layout stylesheet follows */''}${await fs.readFile(path.join(root, 'src/professional.css'), 'utf8')}`;
+  const css = `${faces}${tokenCss}${layoutCss}`;
 
   // Family styles own the geometry; never flatten short files into one layout.
   const compactCss = needsContents(doc) ? '' : '.cover{break-after:auto}';
-  const proposalCss = family === 'proposal' ? await fs.readFile(path.join(root, 'src/proposal.css'), 'utf8') : '';
+  const proposalCss = family === 'proposal' ? await source('src/proposal.css') : '';
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(doc.metadata.title)}</title><style>${css}${compactCss}${proposalCss}</style></head><body class="family-${escape(family)}">${body}<script>window.ROVN_PROFESSIONAL_RESULT=(()=>{const issues=[];const normalize=s=>s.replace(/\\s+/g,'').trim();for(const a of document.querySelectorAll('a[href^="#"]'))if(!document.getElementById(a.getAttribute('href').slice(1)))issues.push('Broken local link: '+a.getAttribute('href'));for(const node of document.querySelectorAll('img'))if(!node.getAttribute('src')||!node.complete||!node.naturalWidth)issues.push('Unreadable image');for(const node of document.querySelectorAll('[data-expected]'))if(!normalize(node.textContent).includes(normalize(node.dataset.expected)))issues.push('Content changed or missing: '+node.dataset.block);for(const node of document.querySelectorAll('[data-block],table,pre')){const r=node.getBoundingClientRect();if(r.left<-1||r.right>document.documentElement.clientWidth+1)issues.push('Horizontal overflow: '+(node.dataset.block||node.tagName));}for(const node of document.querySelectorAll('pre,.callout,.cards,.image,.image-band,.image-column,.signatures'))if(node.getBoundingClientRect().height>880)issues.push('Unsafe unsplittable block: '+(node.dataset.block||node.className));return {version:'professional-v2',family:${JSON.stringify(family)},routerReasons:${JSON.stringify(doc.routerReasons)},issues,pageCount:0,preservedContentFields:document.querySelectorAll('[data-expected]').length}})()</script></body></html>`;
   return html.replace(`class="family-${escape(family)}"`, `class="family-${escape(family)}${needsContents(doc) ? ' has-contents' : ''}"`);
 }

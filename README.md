@@ -1,14 +1,16 @@
 # Rōvn document system
 
 Create professional documents around the reader and occasion. The current design
-uses the original Rōvn mark, expressive Crimson Pro typography, pure-white
-reading surfaces and deliberate amber.
+uses the original Rōvn mark, expressive Crimson Pro display type, Allo for text and
+data, Fragment Mono for identifiers, pure-white reading surfaces and editorial amber.
 Read [the design direction](docs/design-direction.md) before creating a file.
 
 ## Choose the document
 
 Use [the narrative model](docs/document-model.md) for memos, letters, plans,
 reports, board papers, proposals, legal text, SOPs, case studies and pricing.
+Use [structured records](docs/structured-records.md) for a signed primary-source hire
+audit or a hospital revalidation brief. Synthetic samples are in [samples](samples/).
 Use [Office formats](docs/office-formats.md) for native Word, PowerPoint and Excel.
 The [taxonomy](docs/research/document-taxonomy.json) and
 [resource catalog](docs/research/research-and-resource-catalog.md) help choose
@@ -22,7 +24,8 @@ and applies the selected supported layout; it does not judge which design is bes
 ## Setup
 
 Requires Node.js 22 or newer, locked dependencies, Playwright Chromium and
-Poppler `pdfinfo` on PATH. Actual PDF page PNGs additionally require `pdftoppm`.
+Poppler `pdfinfo` and `pdffonts` on PATH. Structured records and the tests also need
+`pdftotext`. Page PNGs and the tests need `pdftoppm`.
 Native Office visual checks require the relevant desktop application and fonts.
 
 ```sh
@@ -44,6 +47,9 @@ node scripts/render.mjs source.md --family proposal --out output/proposal.pdf --
 node scripts/export-office.mjs output/memo.json --out output/memo.docx
 node scripts/render.mjs examples/professional/brand-editorial.json --out output/brand-editorial.pdf --screenshots
 node scripts/build-professional-gallery.mjs output/gallery
+node scripts/render.mjs examples/professional/hire-audit-nurse.json --out output/hire-audit.pdf --screenshots
+node scripts/verify-receipt.mjs examples/professional/hire-audit-nurse.json
+npm run samples
 npm test
 ```
 
@@ -55,10 +61,14 @@ supported adaptation rather than silently returning to the old design.
 
 ## Current visual contract
 
-- White surfaces only: no paper grain, cream, ivory, beige, warm gradients or
-  off-white document elements.
-- The original Rōvn logo, Crimson Pro display type and precise Inter body text carry the identity.
-- Amber supports the mark, section numerals and selected emphasis. A bounded ink or amber callout is available; do not blanket pages or tables with it.
+- The page is pure white: no paper grain, cream, ivory, beige, sepia or warm gradients.
+  Cool neutrals appear only inside bounded components such as a code block.
+- The original Rōvn lockup, Crimson Pro display type, Allo text and Fragment Mono
+  identifiers carry the identity. Never place the symbol on an orange square tile.
+- Amber is editorial warmth: the symbol, section numerals and selected emphasis. A
+  bounded ink or amber-tint callout is available; do not blanket pages or tables with it.
+- Status is a mark and a word in its own status colour, never amber and never colour alone.
+- Colours live in `src/tokens.css` and faces in `src/fonts.mjs`. Templates use the names.
 - Useful layout differences: split memo masthead, board reading rail, strong
   proposal opening, editorial reports, numerical pricing, conventional legal text.
 - Preserve source wording, figures, qualifiers, references and formal labels.
@@ -82,6 +92,6 @@ adoption of that visual style.
 
 Lucide attribution is in `licenses/lucide.txt`. Font licenses are bundled under
 `assets/fonts/`. Supplied imagery remains project-use restricted; this repository
-grants no additional redistribution rights. This fork extends Jerry’s original repository. Publication on a Rōvn branch
-is not acceptance into Jerry’s upstream or universal format/quality certification.
+grants no additional redistribution rights. This fork extends Jerry's original repository. Publication on a Rōvn branch
+is not acceptance into Jerry's upstream or universal format/quality certification.
 See [attribution and usage restrictions](NOTICE.md).

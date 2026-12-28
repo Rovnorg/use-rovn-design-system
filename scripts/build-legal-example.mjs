@@ -25,7 +25,7 @@ const attribution = [...dom.querySelectorAll('body > p')].at(-1);
 if (!attribution?.textContent.includes('CC BY 4.0')) throw new Error('Missing source attribution.');
 const model = {
   schemaVersion: 2, kind: 'document',
-  metadata: { title: 'Common Paper Mutual NDA — Standard Terms', subtitle: 'Version 1.0 · licensed reference sample', confidentiality: 'Layout reference only — cover page not included; not ready for signature' },
+  metadata: { title: 'Common Paper Mutual NDA: Standard Terms', subtitle: 'Version 1.0 · licensed reference sample', confidentiality: 'Layout reference only: cover page not included; not ready for signature' },
   intent: { family: 'legal' },
   sections: [{ id: 'standard-terms', title: 'Standard Terms', blocks: [...clauses, { type:'paragraph', html:cleanInline(attribution.innerHTML) }] }],
   footnotes:{}, sources:[], appendix:[]
