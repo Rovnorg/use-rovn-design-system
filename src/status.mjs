@@ -6,7 +6,8 @@ export const statusMarks = { checked: '✓', blocked: '✕', attention: '!', wai
 export function validateStatusMarkup(html) {
   for (const [, state, word] of String(html ?? '').matchAll(/<span\b[^>]*\bdata-status="([^"]*)"[^>]*>([\s\S]*?)<\/span>/g)) {
     if (!Object.hasOwn(statusMarks, state)) throw new Error(`Unsupported status: ${state}. Use ${Object.keys(statusMarks).join(', ')}.`);
-    if (!word.replace(/<[^>]+>/g, '').trim()) throw new Error(`Status "${state}" needs a word; a mark or colour alone does not carry the meaning.`);
+    // Look for a character of text outside the tags. Nothing is stripped, so nothing can be left half stripped.
+    if (!/(?:^|>)[^<]*[^\s<]/.test(word)) throw new Error(`Status "${state}" needs a word; a mark or colour alone does not carry the meaning.`);
   }
   return html;
 }

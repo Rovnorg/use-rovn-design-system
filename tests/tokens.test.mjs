@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { tokens, rgb } from '../src/tokens.mjs';
-import { statusMarks } from '../src/status.mjs';
+import { statusMarks, validateStatusMarkup } from '../src/status.mjs';
 import { validateProfessionalDocument, professionalFamilies } from '../src/professional-model.mjs';
 import { renderProfessionalHtml } from '../src/professional-browser.mjs';
 import { renderProfessional } from '../src/professional-render.mjs';
@@ -89,6 +89,8 @@ test('a rendered status keeps its word, its mark and a status colour in every fa
   } finally { await browser.close(); }
   assert.throws(() => document([{ type: 'paragraph', html: statusSpan('warning', 'Late') }]), /Unsupported status: warning/);
   assert.throws(() => document([{ type: 'paragraph', html: statusSpan('checked', ' ') }]), /needs a word/);
+  for (const empty of ['<b></b>', '<b> </b>', ' <b><i>\n</i></b> ']) assert.throws(() => validateStatusMarkup(statusSpan('checked', empty)), /needs a word/, empty);
+  for (const worded of ['Checked', '<b>Checked</b>', ' <b> x</b>']) assert.doesNotThrow(() => validateStatusMarkup(statusSpan('checked', worded)), worded);
   for (const variant of [2, 3]) assert.throws(() => document([{ type: 'callout', variant, title: 'Panel', html: everyStatus[0] }]), /white surface/);
 });
 

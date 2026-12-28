@@ -123,7 +123,7 @@ test('the page fits a phone, a tablet and a desktop screen without sideways scro
 test('the QR code on the printed page decodes to the printed address, which is also the link', async () => {
   await each(async ({ name, out, pages, result, html }) => {
     if (!name.startsWith('audit')) { assert.ok(!html.includes('class="qr"')); return; }
-    const number = pages.findIndex(page => pageText(page).includes('https://verify.rovn.to/')) + 1; assert.ok(number, name);
+    const number = pages.findIndex(page => page.words.some(word => word.text.startsWith('https://verify.rovn.to/'))) + 1; assert.ok(number, name);
     const words = pages[number - 1].words.map(word => word.text); const start = words.findIndex(word => word.startsWith('https://verify.rovn.to/'));
     let printed = ''; for (let index = start; /^(?:https:|[0-9a-f]+$)/.test(words[index]); index++) printed += words[index];
     assert.match(printed, /^https:\/\/verify\.rovn\.to\/v1\/public\/receipts\/[0-9a-f]{64}$/); assert.equal(printed, result.receipt.address);
